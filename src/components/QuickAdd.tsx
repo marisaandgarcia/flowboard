@@ -96,7 +96,7 @@ export default function QuickAdd({ projects, onAdd }: Props) {
         </Button>
       </div>
       <p className="quick-add__hint">
-        Just the title is fine. Details can wait. Press <kbd>N</kbd> from anywhere to come back here.
+        Just the title is fine. Details can wait. <kbd>N</kbd> adds, <kbd>/</kbd> searches, and on a focused card <kbd>T</kbd> sends it to Today and <kbd>D</kbd> marks it done.
       </p>
     </form>
   )

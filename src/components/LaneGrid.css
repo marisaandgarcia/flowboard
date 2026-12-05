@@ -92,3 +92,44 @@
   .lane-cell--next::before { content: '🚀 Up next'; }
   .lane-cell--ideas::before { content: '💡 Ideas'; }
 }
+
+.lane-toggle {
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  background: none;
+  border: 0;
+  padding: 0 var(--space-xs);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.lane-toggle:hover { color: var(--color-text-primary); text-decoration: underline; }
+
+.lanes-row--collapsed { grid-template-columns: minmax(0, 1fr); padding-block: var(--space-md) !important; }
+.lanes-row--collapsed .lane-label { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.lanes-row--collapsed.drag-over { border-style: dashed; }
+.lanes-none { margin: 0; text-align: center; }
+
+.cell-empty { margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
+.cell-add {
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  align-self: flex-start;
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 2px dashed var(--color-border-soft);
+  border-radius: var(--radius-full);
+  padding: var(--space-2xs) var(--space-lg);
+  cursor: pointer;
+}
+.cell-add:hover, .cell-add:focus-visible { color: var(--color-text-primary); border-color: var(--color-border-ink); background: var(--color-bg-card); }
+.cell-add-form input {
+  font: inherit;
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-thin);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+}

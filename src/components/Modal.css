@@ -80,3 +80,8 @@
 @media (prefers-reduced-motion: reduce) {
   .modal { animation: none; }
 }
+
+.swap-list { display: flex; flex-direction: column; gap: var(--space-md); }
+.swap-list .btn { text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.discard-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); justify-content: flex-end; margin-top: var(--space-sm); }
+.discard-bar p { margin-right: auto !important; font-weight: var(--font-weight-bold); }

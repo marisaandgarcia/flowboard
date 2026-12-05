@@ -1,20 +1,29 @@
+import { useState } from 'react'
 import type { CardData, Project, Status } from '../types'
 import { useDropZone } from '../useDropZone'
 import './DoneStrip.css'
 
 interface Props {
   cards: CardData[] // done this week, newest first
+  earlier: CardData[] // done before this week, newest first
   projectById: Map<string, Project>
   onOpen: (card: CardData) => void
   onMove: (id: string, status: Status) => void
 }
 
-export default function DoneStrip({ cards, projectById, onOpen, onMove }: Props) {
+function shortDate(iso: string | null): string {
+  if (!iso) return ''
+  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
+export default function DoneStrip({ cards, earlier, projectById, onOpen, onMove }: Props) {
   const drop = useDropZone((id) => onMove(id, 'done'))
+  const [showEarlier, setShowEarlier] = useState(false)
+  const shown = showEarlier ? [...cards, ...earlier] : cards
 
   return (
     <section
-      className={`done-strip${drop.over ? ' drag-over' : ''}`}
+      className={`done-strip${drop.over ? ' drag-over' : ''}${showEarlier ? ' done-strip--open' : ''}`}
       aria-label="Done this week"
       {...drop.props}
     >
@@ -22,27 +31,42 @@ export default function DoneStrip({ cards, projectById, onOpen, onMove }: Props)
         <strong>{cards.length}</strong> done this week
         {cards.length >= 5 ? ' 🔥' : cards.length > 0 ? ' 🎉' : ''}
       </span>
-      {cards.length === 0 ? (
+      {shown.length === 0 ? (
         <span className="done-empty">Your wins will show up here. Drop a card to mark it done.</span>
       ) : (
         <ul className="done-list">
-          {cards.map((c) => {
+          {shown.map((c) => {
             const p = c.projectId ? projectById.get(c.projectId) : undefined
+            const old = earlier.includes(c)
             return (
-              <li key={c.id}>
+              <li key={c.id} className="done-item" style={{ ['--lane' as string]: `var(--lane-${p?.color ?? 'none'})` }}>
                 <button
                   type="button"
                   className="done-chip"
-                  style={{ ['--lane' as string]: `var(--lane-${p?.color ?? 'none'})` }}
                   onClick={() => onOpen(c)}
-                  title="Open (you can move it back if it isn't really done)"
+                  title={`Open · completed ${shortDate(c.completedAt) || 'earlier'}`}
                 >
                   ✓ {c.title}
+                  {old && <span className="done-when"> · {shortDate(c.completedAt)}</span>}
+                </button>
+                <button
+                  type="button"
+                  className="done-undo"
+                  onClick={() => onMove(c.id, 'next')}
+                  aria-label={`Not done: move ${c.title} back to Up next`}
+                  title="Not actually done? Back to Up next"
+                >
+                  ↩
                 </button>
               </li>
             )
           })}
         </ul>
+      )}
+      {earlier.length > 0 && (
+        <button type="button" className="done-more" aria-expanded={showEarlier} onClick={() => setShowEarlier((v) => !v)}>
+          {showEarlier ? 'Hide earlier' : `Earlier (${earlier.length})`}
+        </button>
       )}
     </section>
   )

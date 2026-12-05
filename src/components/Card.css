@@ -95,3 +95,42 @@
   .card { transition: none; }
   .card:hover { transform: none; }
 }
+
+/* Insertion line shown while another card is dragged over this one */
+.card--before::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: var(--color-action-primary);
+  border: var(--border-thin);
+}
+
+/* A just-added card briefly pulses so it's easy to spot */
+.card--flash { animation: card-flash 2.4s ease-out; }
+@keyframes card-flash {
+  0%, 40% { outline: 4px solid var(--color-action-primary); outline-offset: 4px; }
+  100% { outline: 4px solid transparent; outline-offset: 10px; }
+}
+
+/* "Move to…" works without drag-and-drop, so it's the touch-friendly way to move a card */
+.card-move {
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  max-width: 120px;
+  padding: var(--space-2xs) var(--space-md);
+  border: 1.5px solid var(--color-border-soft);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.card-move:hover, .card-move:focus { color: var(--color-text-primary); border-color: var(--color-border-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .card--flash { animation: none; outline: 4px solid var(--color-action-primary); outline-offset: 4px; }
+}

@@ -5,10 +5,11 @@ const COLORS = ['#ff7eb6', '#ffc93c', '#4fdc9a', '#6ea8ff', '#b79cff', '#ff9b54'
 
 interface Props {
   onDone: () => void
+  message?: string
 }
 
 // One-shot confetti burst. Pure CSS animation; skipped for reduced-motion users.
-export default function Confetti({ onDone }: Props) {
+export default function Confetti({ onDone, message = '🎉 One down!' }: Props) {
   const pieces = useMemo(
     () =>
       Array.from({ length: 70 }, (_, i) => ({
@@ -46,7 +47,7 @@ export default function Confetti({ onDone }: Props) {
           }}
         />
       ))}
-      <div className="confetti-msg">🎉 One down!</div>
+      <div className="confetti-msg">{message}</div>
     </div>
   )
 }

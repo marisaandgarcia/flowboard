@@ -11,9 +11,10 @@ interface Props {
   onOpen: (card: CardData) => void
   onMove: (id: string, status: Status) => void
   onPick: () => void
+  onReorder?: (draggedId: string, targetId: string) => void
 }
 
-export default function TodayStrip({ cards, projectById, onOpen, onMove, onPick }: Props) {
+export default function TodayStrip({ cards, projectById, onOpen, onMove, onPick, onReorder }: Props) {
   const drop = useDropZone((id) => onMove(id, 'today'))
   const empty = TODAY_MAX - cards.length
 
@@ -43,6 +44,7 @@ export default function TodayStrip({ cards, projectById, onOpen, onMove, onPick 
             project={card.projectId ? projectById.get(card.projectId) : undefined}
             onOpen={onOpen}
             onMove={onMove}
+            onDropOn={onReorder}
             large
           />
         ))}

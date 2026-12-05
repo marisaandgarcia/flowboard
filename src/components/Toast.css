@@ -20,3 +20,17 @@
 @media (prefers-reduced-motion: reduce) {
   .toast { animation: none; }
 }
+
+.toast { display: flex; align-items: center; gap: var(--space-lg); }
+.toast-action {
+  font: inherit;
+  font-weight: var(--font-weight-black);
+  cursor: pointer;
+  background: var(--lane-yellow);
+  color: var(--color-text-on-fill);
+  border: var(--border-thin);
+  border-radius: var(--radius-full);
+  padding: 0 var(--space-lg);
+  white-space: nowrap;
+}
+.toast-action:hover { text-decoration: underline; }

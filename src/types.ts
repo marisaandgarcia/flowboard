@@ -21,10 +21,13 @@ export interface CardData {
   description: string
   images: string[] // storage paths
   completedAt: string | null
+  createdAt: string
   updatedAt: string
+  /** Manual order within a lane cell. Undefined when the database has no sort column yet. */
+  sort?: number | null
 }
 
-export type CardPatch = Partial<Omit<CardData, 'id' | 'updatedAt'>>
+export type CardPatch = Partial<Omit<CardData, 'id' | 'updatedAt' | 'createdAt'>>
 
 /** Today never holds more than this many tasks. */
 export const TODAY_MAX = 3

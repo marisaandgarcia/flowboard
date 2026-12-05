@@ -33,3 +33,16 @@
   cursor: pointer;
 }
 .swatch[aria-checked='true'] { transform: scale(1.2); border-width: 3px; box-shadow: var(--shadow-pop-sm); }
+
+.lane-order { display: flex; flex-direction: column; gap: 2px; }
+.lane-order button {
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  border: var(--border-thin);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+.lane-order button:disabled { opacity: 0.3; cursor: default; }

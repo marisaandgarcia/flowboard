@@ -1,0 +1,26 @@
+.due-soon { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md) var(--space-lg); }
+.due-soon h2 { font-size: var(--font-size-label); font-weight: var(--font-weight-black); color: var(--color-text-muted); }
+.due-soon ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.due-soon li {
+  display: flex;
+  align-items: stretch;
+  border: var(--border-thin);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: var(--color-bg-card);
+  box-shadow: var(--shadow-pop-sm);
+  border-left: 8px solid var(--lane);
+}
+.due-soon__chip, .due-soon__today {
+  font: inherit;
+  font-size: var(--font-size-small);
+  background: none;
+  border: 0;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.due-soon__chip { display: flex; gap: var(--space-md); align-items: baseline; padding: var(--space-2xs) var(--space-lg); max-width: 300px; text-align: left; }
+.due-soon__chip strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.due-soon__chip span { color: var(--color-text-muted); white-space: nowrap; }
+.due-soon__today { font-weight: var(--font-weight-bold); padding: 0 var(--space-lg); border-left: var(--border-thin); }
+.due-soon__chip:hover, .due-soon__today:hover { background: var(--color-bg-surface); }

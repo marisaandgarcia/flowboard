@@ -11,6 +11,7 @@ interface Props {
   onAdd: (name: string, color: LaneColor) => void
   onUpdate: (id: string, patch: Partial<Pick<Project, 'name' | 'color'>>) => void
   onDelete: (id: string) => void
+  onReorder: (ids: string[]) => void
   onClose: () => void
 }
 
@@ -33,7 +34,14 @@ function Swatches({ value, onChange, label }: { value: LaneColor; onChange: (c: 
   )
 }
 
-function LaneRow({ project, onUpdate, onDelete }: { project: Project } & Pick<Props, 'onUpdate' | 'onDelete'>) {
+function LaneRow({
+  project,
+  onUpdate,
+  onDelete,
+  onShift,
+  first,
+  last,
+}: { project: Project; onShift: (dir: -1 | 1) => void; first: boolean; last: boolean } & Pick<Props, 'onUpdate' | 'onDelete'>) {
   const [name, setName] = useState(project.name)
   const [confirm, setConfirm] = useState(false)
 
@@ -45,6 +53,14 @@ function LaneRow({ project, onUpdate, onDelete }: { project: Project } & Pick<Pr
 
   return (
     <li className="lane-edit" style={{ ['--lane' as string]: `var(--lane-${project.color})` }}>
+      <span className="lane-order">
+        <button type="button" aria-label={`Move ${project.name} up`} disabled={first} onClick={() => onShift(-1)}>
+          ▲
+        </button>
+        <button type="button" aria-label={`Move ${project.name} down`} disabled={last} onClick={() => onShift(1)}>
+          ▼
+        </button>
+      </span>
       <input
         aria-label="Lane name"
         value={name}
@@ -66,7 +82,7 @@ function LaneRow({ project, onUpdate, onDelete }: { project: Project } & Pick<Pr
   )
 }
 
-export default function LanesModal({ projects, onAdd, onUpdate, onDelete, onClose }: Props) {
+export default function LanesModal({ projects, onAdd, onUpdate, onDelete, onReorder, onClose }: Props) {
   const unused = LANE_COLORS.find((c) => !projects.some((p) => p.color === c)) ?? 'blue'
   const [name, setName] = useState('')
   const [color, setColor] = useState<LaneColor>(unused)
@@ -82,10 +98,22 @@ export default function LanesModal({ projects, onAdd, onUpdate, onDelete, onClos
 
   return (
     <Modal title="Lanes" onClose={onClose}>
-      <p className="field-hint">One lane per project. Colors follow each card everywhere, even into Today.</p>
+      <p className="field-hint">One lane per project. Use the arrows to reorder. Colors follow each card everywhere, even into Today.</p>
       <ul className="lane-list">
-        {projects.map((p) => (
-          <LaneRow key={p.id} project={p} onUpdate={onUpdate} onDelete={onDelete} />
+        {projects.map((p, i) => (
+          <LaneRow
+            key={p.id}
+            project={p}
+            first={i === 0}
+            last={i === projects.length - 1}
+            onUpdate={onUpdate}
+            onDelete={onDelete}
+            onShift={(dir) => {
+              const ids = projects.map((x) => x.id)
+              ;[ids[i], ids[i + dir]] = [ids[i + dir], ids[i]]
+              onReorder(ids)
+            }}
+          />
         ))}
       </ul>
       <form className="lane-edit lane-edit--new" onSubmit={add} style={{ ['--lane' as string]: `var(--lane-${color})` }}>

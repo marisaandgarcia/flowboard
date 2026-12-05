@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ENERGIES, TODAY_MAX } from '../types'
-import type { CardData, Energy, Project } from '../types'
-import { daysUntil } from '../dates'
+import { EFFORTS, ENERGIES, TODAY_MAX } from '../types'
+import type { CardData, CardPatch, Energy, Project } from '../types'
+import { daysUntil, dueLabel } from '../dates'
 import { Button, EffortTag } from '../ui'
 import Modal from './Modal'
 import './PickModal.css'
@@ -11,6 +11,7 @@ interface Props {
   upNext: CardData[]
   projectById: Map<string, Project>
   onStart: (card: CardData) => void // moves an Up next card into Today
+  onTag: (id: string, patch: CardPatch) => void // fill in energy / size without leaving the picker
   onClose: () => void
 }
 
@@ -20,7 +21,9 @@ function fits(card: CardData, energy: Energy): boolean {
 }
 
 /** Picks one card: anything due within 2 days first, otherwise a random good fit. */
-function choose(pool: CardData[], energy: Energy, skip: Set<string>): { card: CardData; exact: boolean } | null {
+type Pick = { card: CardData; exact: boolean; urgent: boolean }
+
+function choose(pool: CardData[], energy: Energy, skip: Set<string>): Pick | null {
   const fresh = pool.filter((c) => !skip.has(c.id))
   const candidates = fresh.length > 0 ? fresh : pool
   if (candidates.length === 0) return null
@@ -31,12 +34,12 @@ function choose(pool: CardData[], energy: Energy, skip: Set<string>): { card: Ca
     .filter((x): x is { c: CardData; d: number } => x.d !== null && x.d <= 2)
     .sort((a, b) => a.d - b.d)
   const card = urgent[0]?.c ?? list[Math.floor(Math.random() * list.length)]
-  return { card, exact: matching.length > 0 }
+  return { card, exact: matching.length > 0, urgent: urgent.length > 0 && urgent[0].c === card }
 }
 
-export default function PickModal({ today, upNext, projectById, onStart, onClose }: Props) {
+export default function PickModal({ today, upNext, projectById, onStart, onTag, onClose }: Props) {
   const [energy, setEnergy] = useState<Energy | null>(null)
-  const [pick, setPick] = useState<{ card: CardData; exact: boolean } | null>(null)
+  const [pick, setPick] = useState<Pick | null>(null)
   const [seen, setSeen] = useState<Set<string>>(new Set())
 
   // If Today already has tasks, the best next step is one of those.
@@ -74,6 +77,9 @@ export default function PickModal({ today, upNext, projectById, onStart, onClose
             <button key={en.id} type="button" className="pick-energy__btn" onClick={() => pickFor(en.id, seen)}>
               <span className="pick-energy__icon">{en.icon}</span>
               {en.id === 'high' ? 'Ready to focus' : 'Running low'}
+              <span className="pick-energy__sub">
+                {en.id === 'high' ? 'Any task is fair game' : 'Quick or low-energy tasks only'}
+              </span>
             </button>
           ))}
         </div>
@@ -81,7 +87,9 @@ export default function PickModal({ today, upNext, projectById, onStart, onClose
     )
   }
 
-  const { card, exact } = pick
+  const { exact, urgent } = pick
+  // Read the live card so energy / size tags added below show up straight away.
+  const card = pool.find((c) => c.id === pick.card.id) ?? pick.card
   const project = card.projectId ? projectById.get(card.projectId) : undefined
   const en = ENERGIES.find((e) => e.id === card.energy)
 
@@ -95,8 +103,40 @@ export default function PickModal({ today, upNext, projectById, onStart, onClose
           {card.effort && <EffortTag size={card.effort} label={card.effort} />}
         </div>
       </div>
-      {!exact && <p className="field-hint">Nothing matched your energy exactly, but this is a good bet.</p>}
+      <p className="field-hint">
+        {urgent && card.dueDate
+          ? `Picked first because it's coming up: ${dueLabel(card.dueDate)?.toLowerCase()}.`
+          : exact
+            ? 'Picked at random from the tasks that suit your energy.'
+            : 'Nothing matched your energy exactly, but this is a good bet.'}
+      </p>
+      {(!card.energy || !card.effort) && (
+        <div className="pick-tag">
+          <p className="field-hint">Tag this one so future picks fit better:</p>
+          {!card.energy && (
+            <div className="choice-row">
+              {ENERGIES.map((e) => (
+                <button key={e.id} type="button" className="choice" onClick={() => onTag(card.id, { energy: e.id })}>
+                  {e.icon} {e.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {!card.effort && (
+            <div className="choice-row">
+              {EFFORTS.map((e) => (
+                <button key={e.id} type="button" className="choice" title={e.label} onClick={() => onTag(card.id, { effort: e.id })}>
+                  {e.id}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {fromToday && <p className="field-hint">It's already in Today. Just start the first small step.</p>}
+      {pool.length === 1 && (
+        <p className="field-hint">That's the only task in {fromToday ? 'Today' : 'Up next'}, so there's no other to show.</p>
+      )}
 
       <div className="modal-actions">
         <Button variant="ghost" className="spacer" onClick={onClose}>

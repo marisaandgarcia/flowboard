@@ -13,11 +13,13 @@ interface Props {
   onSave: (patch: CardPatch) => void
   onDelete: () => void
   onClose: () => void
+  /** Today already holds its maximum, so this card can't be moved in. */
+  todayFull: boolean
 }
 
 const WHERE: Status[] = ['today', 'next', 'ideas', 'someday', 'done']
 
-export default function CardModal({ card, projects, onSave, onDelete, onClose }: Props) {
+export default function CardModal({ card, projects, onSave, onDelete, onClose, todayFull }: Props) {
   const [title, setTitle] = useState(card.title)
   const [status, setStatus] = useState<Status>(card.status)
   const [projectId, setProjectId] = useState(card.projectId ?? '')
@@ -30,6 +32,17 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose }:
   const [uploading, setUploading] = useState(0)
   const [uploaded, setUploaded] = useState<string[]>([]) // uploaded this session
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+
+  const dirty =
+    title !== card.title ||
+    status !== card.status ||
+    projectId !== (card.projectId ?? '') ||
+    energy !== card.energy ||
+    effort !== card.effort ||
+    dueDate !== card.dueDate ||
+    description.trim() !== card.description ||
+    images.join('|') !== card.images.join('|')
 
   const handleFiles = async (files: FileList | null) => {
     if (!files) return
@@ -58,6 +71,13 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose }:
     onClose()
   }
 
+  // Escape, a click outside, or Cancel: ask first if there is something to lose.
+  const requestClose = () => {
+    if (confirmDiscard) setConfirmDiscard(false)
+    else if (dirty || uploading > 0) setConfirmDiscard(true)
+    else cancel()
+  }
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
     const t = title.trim()
@@ -76,7 +96,7 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose }:
   }
 
   return (
-    <Modal title={card.status === 'ideas' ? 'Idea' : 'Task'} onClose={cancel} onSubmit={handleSubmit}>
+    <Modal title={card.status === 'ideas' ? 'Idea' : 'Task'} onClose={requestClose} onSubmit={handleSubmit}>
       <FormField label="Title">
         <input name="title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} required autoFocus />
       </FormField>
@@ -84,11 +104,22 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose }:
       <fieldset>
         <legend>Where it lives</legend>
         <div className="choice-row">
-          {WHERE.map((s) => (
-            <button key={s} type="button" className="choice" aria-pressed={status === s} onClick={() => setStatus(s)}>
-              {STATUS_LABELS[s]}
-            </button>
-          ))}
+          {WHERE.map((s) => {
+            const blocked = s === 'today' && todayFull && card.status !== 'today'
+            return (
+              <button
+                key={s}
+                type="button"
+                className="choice"
+                aria-pressed={status === s}
+                disabled={blocked}
+                title={blocked ? 'Today is full. Finish or move one out first.' : undefined}
+                onClick={() => setStatus(s)}
+              >
+                {STATUS_LABELS[s]}
+              </button>
+            )
+          })}
         </div>
       </fieldset>
 
@@ -183,19 +214,29 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose }:
         )}
       </FormField>
 
-      <div className="modal-actions">
-        <Button
-          variant="danger"
-          className="spacer"
-          onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
-        >
-          {confirmDelete ? 'Really delete?' : 'Delete'}
-        </Button>
-        <Button onClick={cancel}>Cancel</Button>
-        <Button type="submit" variant="primary" disabled={uploading > 0}>
-          Save
-        </Button>
-      </div>
+      {confirmDiscard ? (
+        <div className="discard-bar">
+          <p>Discard your changes?</p>
+          <Button onClick={() => setConfirmDiscard(false)}>Keep editing</Button>
+          <Button variant="danger" onClick={cancel}>
+            Discard
+          </Button>
+        </div>
+      ) : (
+        <div className="modal-actions">
+          <Button
+            variant="danger"
+            className="spacer"
+            onClick={() => (confirmDelete ? onDelete() : setConfirmDelete(true))}
+          >
+            {confirmDelete ? 'Really delete?' : 'Delete'}
+          </Button>
+          <Button onClick={requestClose}>Cancel</Button>
+          <Button type="submit" variant="primary" disabled={uploading > 0}>
+            Save
+          </Button>
+        </div>
+      )}
     </Modal>
   )
 }

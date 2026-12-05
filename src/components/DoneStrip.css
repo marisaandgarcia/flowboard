@@ -44,3 +44,20 @@
   .done-strip { flex-direction: column; align-items: flex-start; border-radius: var(--radius-xl); }
   .done-list { max-width: 100%; }
 }
+
+.done-item { display: flex; align-items: center; gap: 2px; flex: none; }
+.done-undo, .done-more {
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: var(--color-text-muted);
+}
+.done-undo { padding: 0 var(--space-xs); }
+.done-undo:hover, .done-more:hover { color: var(--color-text-primary); text-decoration: underline; }
+.done-more { white-space: nowrap; margin-left: auto; }
+.done-when { font-weight: var(--font-weight-regular); opacity: 0.8; }
+.done-strip--open { align-items: flex-start; border-radius: var(--radius-xl); }
+.done-strip--open .done-list { flex-wrap: wrap; overflow: visible; }

@@ -15,7 +15,9 @@ interface CardRow {
   description: string | null
   image_paths: string[] | null
   completed_at: string | null
+  created_at: string
   updated_at: string
+  sort?: number | null
 }
 
 interface ProjectRow {
@@ -48,9 +50,15 @@ function cardFromRow(r: CardRow): CardData {
     description: r.description ?? '',
     images: r.image_paths ?? [],
     completedAt: r.completed_at,
+    createdAt: r.created_at,
     updatedAt: r.updated_at,
+    sort: 'sort' in r ? (r.sort ?? null) : undefined,
   }
 }
+
+/** Manual order first; unordered cards keep creation order after them. */
+export const byCardOrder = (a: CardData, b: CardData) =>
+  (a.sort ?? Infinity) - (b.sort ?? Infinity) || a.createdAt.localeCompare(b.createdAt)
 
 function projectFromRow(r: ProjectRow): Project {
   return {
@@ -72,6 +80,7 @@ function patchToRow(p: CardPatch): Record<string, unknown> {
   if ('description' in p) row.description = p.description
   if ('images' in p) row.image_paths = p.images
   if ('completedAt' in p) row.completed_at = p.completedAt
+  if (p.sort !== undefined) row.sort = p.sort
   return row
 }
 
@@ -112,7 +121,8 @@ export function useBoard() {
   const projectsRef = useRef(projects)
   projectsRef.current = projects
 
-  const refetch = useCallback(async () => {
+  // keepError: resync after a failed write without wiping the message explaining it.
+  const refetch = useCallback(async (keepError = false) => {
     const [c, p] = await Promise.all([
       supabase.from('cards').select('*').order('created_at', { ascending: true }),
       supabase.from('projects').select('*'),
@@ -123,7 +133,7 @@ export function useBoard() {
     } else {
       setCards((c.data as CardRow[]).map(cardFromRow))
       setProjects((p.data as ProjectRow[]).map(projectFromRow).sort(byLaneOrder))
-      setError(null)
+      if (!keepError) setError(null)
     }
     setLoading(false)
   }, [])
@@ -149,8 +159,8 @@ export function useBoard() {
     async (op: PromiseLike<{ error: unknown }>) => {
       const { error: e } = await op
       if (e) {
-        setError(errMsg(e))
-        void refetch()
+        setError(`Couldn't save that change (${errMsg(e)}). Showing your last saved board.`)
+        void refetch(true)
       } else {
         setError(null)
       }
@@ -159,7 +169,8 @@ export function useBoard() {
   )
 
   const addCard = useCallback(
-    (input: { title: string; status: Status; projectId: string | null }) => {
+    (input: { title: string; status: Status; projectId: string | null }): string => {
+      const now = new Date().toISOString()
       const card: CardData = {
         id: crypto.randomUUID(),
         title: input.title,
@@ -171,11 +182,13 @@ export function useBoard() {
         description: '',
         images: [],
         completedAt: null,
-        updatedAt: new Date().toISOString(),
+        createdAt: now,
+        updatedAt: now,
       }
       setCards((prev) => [...prev, card])
       const { id, ...rest } = card
       void run(supabase.from('cards').insert({ id, ...patchToRow(rest) }))
+      return id
     },
     [run],
   )
@@ -196,16 +209,27 @@ export function useBoard() {
     [run],
   )
 
+  // Images are kept so a delete can be undone; the caller purges them once the undo window closes.
   const deleteCard = useCallback(
-    (id: string) => {
+    (id: string): CardData | undefined => {
       const card = cardsRef.current.find((c) => c.id === id)
       setCards((prev) => prev.filter((c) => c.id !== id))
-      void run(supabase.from('cards').delete().eq('id', id)).then(() => {
-        if (card) void removeImages(card.images)
-      })
+      void run(supabase.from('cards').delete().eq('id', id))
+      return card
     },
     [run],
   )
+
+  const restoreCard = useCallback(
+    (card: CardData) => {
+      setCards((prev) => (prev.some((c) => c.id === card.id) ? prev : [...prev, card]))
+      const { id, createdAt, ...rest } = card
+      void run(supabase.from('cards').insert({ id, created_at: createdAt, ...patchToRow(rest) }))
+    },
+    [run],
+  )
+
+  const purgeImages = useCallback((paths: string[]) => removeImages(paths), [])
 
   const addProject = useCallback(
     (name: string, color: LaneColor) => {
@@ -218,9 +242,25 @@ export function useBoard() {
   )
 
   const updateProject = useCallback(
-    (id: string, patch: Partial<Pick<Project, 'name' | 'color'>>) => {
+    (id: string, patch: Partial<Pick<Project, 'name' | 'color' | 'sort'>>) => {
       setProjects((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)))
       void run(supabase.from('projects').update(patch).eq('id', id))
+    },
+    [run],
+  )
+
+  // Persists a new lane order given the full list of lane ids.
+  const reorderProjects = useCallback(
+    (ids: string[]) => {
+      const current = projectsRef.current
+      const sorts = new Map(ids.map((id, i) => [id, i]))
+      setProjects((prev) => prev.map((p) => ({ ...p, sort: sorts.get(p.id) ?? p.sort })).sort(byLaneOrder))
+      for (const p of current) {
+        const sort = sorts.get(p.id)
+        if (sort !== undefined && sort !== p.sort) {
+          void run(supabase.from('projects').update({ sort }).eq('id', p.id))
+        }
+      }
     },
     [run],
   )
@@ -240,9 +280,15 @@ export function useBoard() {
     projects,
     loading,
     error,
+    sortSupported: cards.some((c) => c.sort !== undefined),
+    refetch,
+    dismissError: () => setError(null),
     addCard,
     updateCard,
     deleteCard,
+    restoreCard,
+    purgeImages,
+    reorderProjects,
     addProject,
     updateProject,
     deleteProject,

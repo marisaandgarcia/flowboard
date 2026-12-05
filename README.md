@@ -1,32 +1,75 @@
-# React + TypeScript + Vite
+# Flowboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Catch everything. Do three things.**
 
-Currently, two official plugins are available:
+Flowboard is a calm personal task board for people who capture a lot and finish best with a short list.
+Dump anything into the quick-add box, sort it into colored lanes, and pull at most **three tasks into Today**.
+Nothing nags: due dates read plainly ("Was due Dec 3", never "overdue"), and stale tasks rest in Someday instead of piling up.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+It is a single-user app. You sign in with an emailed link, and your data is private to your account.
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Quick capture.** One box, Enter to save. Mark it a task or a parked idea, and remember your last lane.
+- **Today holds three.** A full Today offers a swap instead of an error.
+- **Lanes.** One color per project, with Up next and Idea parking lot columns. Collapse, filter, reorder, and add straight into a lane.
+- **"What should I do?"** Answer how your energy is, and it picks a task, favoring anything due soon.
+- **Someday.** Tasks untouched in Up next for 14 days rest here, with an Undo, and are never deleted.
+- **Done this week,** with a one-click "not done" and an earlier-history view.
+- **Undo** for moves, deletes and the Someday sweep. Drag and drop, a **Move to…** menu for touch, and keyboard shortcuts (`N` add, `/` search, `T` today and `D` done on a focused card).
+- **Images** on cards, stored privately and shown through short-lived links.
+- **Light, dark and auto themes.**
 
-## Expanding the Oxlint configuration
+## Tech
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+React 19, TypeScript, Vite, and Supabase (Postgres, Auth, Storage and Realtime). No UI framework; styling is plain CSS driven by design tokens in `src/styles/tokens.css`. Fonts are bundled with the app, so there are no third-party requests.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Getting started
+
+You need Node 20 or newer and a Supabase project.
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in the two Supabase values
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+| Variable | What it is |
+|---|---|
+| `VITE_SUPABASE_URL` | Your project URL, `https://<project-ref>.supabase.co` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | The project's **publishable** key (safe in the browser; data is protected by Row Level Security). Never use a secret or service-role key here. |
+| `VITE_SITE_URL` | Optional. The deployed site's address, which adds the canonical link and social-preview tags to the build. |
+
+`.env.local` is git-ignored. Do not commit real keys.
+
+### Database
+
+Two tables, `cards` and `projects` (lanes), plus a private `card-images` storage bucket. The migrations in
+[`supabase/migrations`](supabase/migrations) add manual card ordering and lock everything down:
+
+- every row has a `user_id`, and **Row Level Security** lets a signed-in user read and write only their own rows,
+- lanes and cards can only reference the owner's own data,
+- anonymous visitors have no access to tables or images,
+- images live under `<user id>/<uuid>.jpg` and are served through signed URLs.
+
+Create your own account in the Supabase dashboard (Authentication → Users), then turn off
+"Allow new users to sign up" so the app stays single-user. Add your site's address under
+Authentication → URL Configuration → Redirect URLs so the sign-in link can return to it.
+
+## Scripts
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Type-check and build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Lint with Oxlint |
+
+## Privacy and search engines
+
+The app is private by design. Its page asks search engines not to index it (`noindex`), and `robots.txt` asks
+common AI crawlers to stay out.
+
+## License
+
+[MIT](LICENSE)

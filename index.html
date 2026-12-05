@@ -2,18 +2,40 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&display=swap"
-      rel="stylesheet"
+    <title>Flowboard · Catch everything. Do three things.</title>
+    <meta
+      name="description"
+      content="Flowboard is a calm personal task board. Capture everything fast, then focus on three things today, with lanes, parked ideas and gentle due dates."
     />
-    <title>Flowboard</title>
+
+    <!-- A private, sign-in-only app: keep it out of search results. Link previews still work. -->
+    <meta name="robots" content="noindex, nofollow" />
+
+    <meta name="theme-color" content="#fff6e9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#150f26" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Flowboard" />
+    <meta property="og:title" content="Flowboard · Catch everything. Do three things." />
+    <meta
+      property="og:description"
+      content="A calm personal task board. Capture everything fast, then focus on three things today."
+    />
+    <meta name="twitter:title" content="Flowboard · Catch everything. Do three things." />
+    <meta
+      name="twitter:description"
+      content="A calm personal task board. Capture everything fast, then focus on three things today."
+    />
+    <!-- og:url, og:image, twitter:image/card and the canonical link are added at build time
+         when VITE_SITE_URL is set (see vite.config.ts), because they need an absolute URL. -->
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>Flowboard is a task board and needs JavaScript to run. Please turn it on and reload.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

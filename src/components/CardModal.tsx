@@ -3,9 +3,10 @@ import type { FormEvent } from 'react'
 import { EFFORTS, ENERGIES, STATUS_LABELS } from '../types'
 import type { CardData, CardPatch, Effort, Energy, Project, Status } from '../types'
 import { fileToBlob } from '../imageUtils'
-import { imageUrl, removeImages, uploadImage } from '../supabase'
+import { removeImages, uploadImage } from '../supabase'
 import { Button, EffortTag, FormField } from '../ui'
 import Modal from './Modal'
+import SignedImage from './SignedImage'
 
 interface Props {
   card: CardData
@@ -200,7 +201,7 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose, t
           <div className="thumbs">
             {images.map((src, i) => (
               <div className="thumb" key={src}>
-                <img src={imageUrl(src)} alt={`Attachment ${i + 1}`} />
+                <SignedImage path={src} alt={`Attachment ${i + 1}`} />
                 <Button
                   size="small"
                   aria-label={`Remove image ${i + 1}`}

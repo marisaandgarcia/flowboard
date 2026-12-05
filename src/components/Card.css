@@ -134,3 +134,7 @@
 @media (prefers-reduced-motion: reduce) {
   .card--flash { animation: none; outline: 4px solid var(--color-action-primary); outline-offset: 4px; }
 }
+
+.img-placeholder { display: inline-block; width: 48px; height: 48px; border-radius: var(--radius-sm); border: var(--border-thin); background: var(--color-bg-surface); }
+.card--large .img-placeholder { width: 64px; height: 64px; }
+.thumb .img-placeholder { width: 72px; height: 72px; border-radius: var(--radius-md); }

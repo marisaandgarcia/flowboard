@@ -4,6 +4,7 @@ import type { CardData, CardPatch, Status } from '../types'
 import { byCardOrder, useBoard } from '../useBoard'
 import { startOfWeek } from '../dates'
 import { useTheme } from '../useTheme'
+import { signOut } from '../supabase'
 import { Button } from '../ui'
 import QuickAdd from './QuickAdd'
 import FilterBar, { SEARCH_ID } from './FilterBar'
@@ -370,6 +371,9 @@ export default function Board() {
             {theme === 'light' ? '☀️ Light' : theme === 'dark' ? '🌙 Dark' : '🌓 Auto'}
           </Button>
           <Button onClick={() => setLanesOpen(true)}>🎨 Edit lanes</Button>
+          <Button variant="ghost" onClick={() => void signOut()}>
+            Sign out
+          </Button>
         </div>
       </header>
 

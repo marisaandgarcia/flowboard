@@ -12,13 +12,55 @@ if (!url || !key) {
 export const supabase = createClient(url, key)
 
 const BUCKET = 'card-images'
+const SIGNED_URL_SECONDS = 3600
 
-export function imageUrl(path: string): string {
-  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl
+/** Images live at "<user id>/<uuid>.jpg". Anything else read from the database is ignored. */
+const IMAGE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/i
+export const isValidImagePath = (path: string): boolean => IMAGE_PATH.test(path)
+
+export type LinkResult = 'sent' | 'rate-limited' | 'failed'
+
+/**
+ * Emails a one-time sign-in link. shouldCreateUser is off, so this can never create an account.
+ * The result is the same whether or not the email has an account, so the form can't be used to probe for one.
+ */
+export async function sendSignInLink(email: string): Promise<LinkResult> {
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim(),
+    options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
+  })
+  if (error?.status === 429) return 'rate-limited'
+  if (error && error.status !== 400 && error.status !== 422) return 'failed'
+  return 'sent'
+}
+
+export async function signOut(): Promise<void> {
+  await supabase.auth.signOut()
+}
+
+// The bucket is private, so images are shown through short-lived signed links (cached until near expiry).
+const urlCache = new Map<string, { url: string; expires: number }>()
+
+export function cachedImageUrl(path: string): string | null {
+  const hit = urlCache.get(path)
+  return hit && hit.expires > Date.now() ? hit.url : null
+}
+
+export async function signedImageUrl(path: string): Promise<string | null> {
+  if (!isValidImagePath(path)) return null
+  const cached = cachedImageUrl(path)
+  if (cached) return cached
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS)
+  if (error || !data) return null
+  urlCache.set(path, { url: data.signedUrl, expires: Date.now() + (SIGNED_URL_SECONDS - 300) * 1000 })
+  return data.signedUrl
 }
 
 export async function uploadImage(blob: Blob): Promise<string> {
-  const path = `${crypto.randomUUID()}.jpg`
+  const { data } = await supabase.auth.getSession()
+  const uid = data.session?.user.id
+  if (!uid) throw new Error('Not signed in')
+  const path = `${uid}/${crypto.randomUUID()}.jpg`
   const { error } = await supabase.storage
     .from(BUCKET)
     .upload(path, blob, { contentType: 'image/jpeg' })
@@ -27,7 +69,8 @@ export async function uploadImage(blob: Blob): Promise<string> {
 }
 
 export async function removeImages(paths: string[]): Promise<void> {
-  if (paths.length === 0) return
-  const { error } = await supabase.storage.from(BUCKET).remove(paths)
+  const valid = paths.filter(isValidImagePath)
+  if (valid.length === 0) return
+  const { error } = await supabase.storage.from(BUCKET).remove(valid)
   if (error) console.warn('Failed to remove images', error.message)
 }

@@ -2,9 +2,9 @@ import { useState } from 'react'
 import type { DragEvent, MouseEvent } from 'react'
 import { ENERGIES, STATUSES, STATUS_LABELS } from '../types'
 import type { CardData, Project, Status } from '../types'
-import { imageUrl } from '../supabase'
 import { daysUntil, dueLabel } from '../dates'
 import { Button, EffortTag } from '../ui'
+import SignedImage from './SignedImage'
 import './Card.css'
 
 interface Props {
@@ -89,7 +89,7 @@ export default function Card({ card, project, onOpen, onMove, large, onDropOn }:
       {card.images.length > 0 && (
         <div className="card-images">
           {card.images.slice(0, large ? 3 : 1).map((src) => (
-            <img key={src} src={imageUrl(src)} alt="" draggable={false} />
+            <SignedImage key={src} path={src} alt="" draggable={false} />
           ))}
         </div>
       )}

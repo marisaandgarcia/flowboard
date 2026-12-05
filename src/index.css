@@ -1,0 +1,12 @@
+@import './styles/tokens.css';
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-bg-page);
+  font-family: var(--font-family);
+}
+h1, h2, h3 { margin: 0; font-family: var(--font-display); }
+.muted { color: var(--color-text-muted); }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }

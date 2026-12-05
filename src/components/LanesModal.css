@@ -1,0 +1,35 @@
+.lane-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-md); }
+.lane-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: var(--border-chunky);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--lane) 40%, var(--color-bg-surface));
+  box-shadow: var(--shadow-pop-sm);
+}
+.lane-edit input {
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  flex: 1 1 140px;
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-thin);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+}
+.lane-edit--new { border-style: dashed; box-shadow: none; }
+
+.swatches { display: flex; gap: var(--space-xs); }
+.swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: var(--border-thin);
+  cursor: pointer;
+}
+.swatch[aria-checked='true'] { transform: scale(1.2); border-width: 3px; box-shadow: var(--shadow-pop-sm); }

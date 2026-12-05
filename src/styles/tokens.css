@@ -1,0 +1,195 @@
+/*
+ * Design tokens. Layers: primitives -> semantic (Light/Dark) -> components.
+ * Components use semantic tokens only, never primitives or raw values.
+ *
+ * Direction: a sketchbook, not a spreadsheet. Warm paper, ink outlines,
+ * candy-bright fills, offset "sticker" shadows. Bright fills always carry
+ * ink-colored text so contrast stays high.
+ */
+
+:root {
+  /* ---------- Primitives ---------- */
+  --primitive-white: #ffffff;
+  --primitive-cream: #fff6e9;
+  --primitive-paper: #fffdf8;
+  --primitive-sand: #f0dfc6;
+  --primitive-ink: #1d1535;
+  --primitive-ink-soft: #4f4564;
+  --primitive-plum-950: #0b0713;
+  --primitive-plum-900: #150f26;
+  --primitive-plum-800: #211839;
+  --primitive-plum-700: #2c2249;
+  --primitive-plum-600: #3b2f5c;
+  --primitive-lilac-50: #f5efff;
+  --primitive-lilac-100: #e6ddf8;
+  --primitive-lilac-300: #c9bce6;
+
+  /* Candy palette: light enough that ink text reads on every one */
+  --primitive-pink: #ff7eb6;
+  --primitive-yellow: #ffc93c;
+  --primitive-blue: #6ea8ff;
+  --primitive-green: #4fdc9a;
+  --primitive-orange: #ff9b54;
+  --primitive-purple: #b79cff;
+  --primitive-teal: #4fd6d6;
+  --primitive-red: #ff6b6b;
+  --primitive-mint-100: #d5f8e6;
+  --primitive-mint-900: #0d4a30;
+  --primitive-red-ink: #b3261e;
+  --primitive-red-soft: #ff8a8a;
+
+  /* ---------- Lane colors ---------- */
+  --lane-blue: var(--primitive-blue);
+  --lane-purple: var(--primitive-purple);
+  --lane-pink: var(--primitive-pink);
+  --lane-red: var(--primitive-red);
+  --lane-orange: var(--primitive-orange);
+  --lane-yellow: var(--primitive-yellow);
+  --lane-green: var(--primitive-green);
+  --lane-teal: var(--primitive-teal);
+  --lane-none: var(--primitive-lilac-300);
+
+  /* ---------- Semantic color (Light) ---------- */
+  --color-bg-page: var(--primitive-cream);
+  --color-bg-surface: var(--primitive-paper);
+  --color-bg-column: var(--primitive-paper);
+  --color-bg-card: var(--primitive-white);
+  --color-bg-input: var(--primitive-white);
+  --color-text-primary: var(--primitive-ink);
+  --color-text-muted: var(--primitive-ink-soft);
+  --color-text-danger: var(--primitive-red-ink);
+  --color-text-on-fill: var(--primitive-ink); /* text on any candy color */
+  --color-text-on-lane: var(--color-text-primary); /* text directly on a solid lane color */
+  --color-border-ink: var(--primitive-ink);
+  --color-border-soft: var(--primitive-sand);
+  --color-border-default: var(--color-border-soft);
+  --color-shadow-ink: var(--primitive-ink);
+  --color-focus: #7c4dff;
+
+  --color-action-primary: var(--primitive-yellow);
+  --color-text-on-action: var(--primitive-ink);
+  --color-action-strong: var(--primitive-ink);
+  --color-text-on-strong: var(--primitive-cream);
+  --color-action-toggle: var(--primitive-pink);
+
+  --color-success: var(--primitive-green);
+  --color-text-on-success: var(--primitive-ink);
+  --color-success-bg: var(--primitive-mint-100);
+  --color-success-fg: var(--primitive-mint-900);
+
+  --color-bg-toast: var(--primitive-ink);
+  --color-text-toast: var(--primitive-cream);
+  --color-backdrop: rgba(29, 21, 53, 0.55);
+
+  --gradient-today: linear-gradient(157deg, var(--primitive-pink) 13%, var(--primitive-orange) 53%, var(--primitive-yellow) 86%);
+  --gradient-wordmark: linear-gradient(90deg, #e0247a, #8b5cf6 50%, #2f7bff);
+
+  /* Effort tags: candy fills, ink text */
+  --color-tag-effort-xs-bg: var(--primitive-blue);
+  --color-tag-effort-s-bg: var(--primitive-green);
+  --color-tag-effort-m-bg: var(--primitive-yellow);
+  --color-tag-effort-l-bg: var(--primitive-orange);
+  --color-tag-effort-xl-bg: var(--primitive-pink);
+  --color-tag-fg: var(--primitive-ink);
+  --color-banner-bg: var(--primitive-red);
+
+  /* ---------- Spacing ---------- */
+  --space-2xs: 2px;
+  --space-xs: 4px;
+  --space-sm: 6px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+
+  /* ---------- Radius ---------- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  /* ---------- Borders + shadows ---------- */
+  --border-chunky: 2px solid var(--color-border-ink);
+  --border-thin: 1.5px solid var(--color-border-ink);
+  --shadow-pop-sm: 2px 2px 0 var(--color-shadow-ink);
+  --shadow-pop: 4px 4px 0 var(--color-shadow-ink);
+  --shadow-pop-lg: 8px 8px 0 var(--color-shadow-ink);
+  --shadow-card: var(--shadow-pop-sm);
+
+  /* ---------- Typography ---------- */
+  --font-family: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif;
+  --font-size-app: 2.4rem;
+  --font-size-modal: 1.6rem;
+  --font-size-section: 1.7rem;
+  --font-size-column: 1.15rem;
+  --font-size-lane: 1rem;
+  --font-size-card-title: 1rem;
+  --font-size-today-title: 1.25rem;
+  --font-size-quick-add: 1.2rem;
+  --font-size-body: 1rem;
+  --font-size-small: 0.82rem;
+  --font-size-label: 0.88rem;
+  --font-size-tag: 0.72rem;
+  --font-weight-regular: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-black: 800;
+  --letter-spacing-column: 0.02em;
+
+  font-family: var(--font-family);
+  color: var(--color-text-primary);
+  background: var(--color-bg-page);
+}
+
+/* ---------- Semantic color (Dark): a night-time sketchbook ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg-page: var(--primitive-plum-900);
+    --color-bg-surface: var(--primitive-plum-800);
+    --color-bg-column: var(--primitive-plum-800);
+    --color-bg-card: var(--primitive-plum-700);
+    --color-bg-input: var(--primitive-plum-900);
+    --color-text-primary: var(--primitive-lilac-50);
+    --color-text-muted: var(--primitive-lilac-100);
+    --color-text-on-lane: var(--primitive-ink);
+    --color-text-danger: var(--primitive-red-soft);
+    --color-border-ink: var(--primitive-plum-950);
+    --color-border-soft: var(--primitive-plum-600);
+    --color-shadow-ink: var(--primitive-plum-950);
+    --color-focus: var(--primitive-purple);
+    --color-action-strong: var(--primitive-lilac-50);
+    --color-text-on-strong: var(--primitive-ink);
+    --color-success-bg: #1f4a3a;
+    --color-success-fg: var(--primitive-mint-100);
+    --color-bg-toast: var(--primitive-yellow);
+    --color-text-toast: var(--primitive-ink);
+    --color-backdrop: rgba(5, 3, 10, 0.7);
+    --gradient-wordmark: linear-gradient(90deg, var(--primitive-pink), var(--primitive-purple) 50%, var(--primitive-blue));
+  }
+}
+:root[data-theme="dark"] {
+  --color-bg-page: var(--primitive-plum-900);
+  --color-bg-surface: var(--primitive-plum-800);
+  --color-bg-column: var(--primitive-plum-800);
+  --color-bg-card: var(--primitive-plum-700);
+  --color-bg-input: var(--primitive-plum-900);
+  --color-text-primary: var(--primitive-lilac-50);
+  --color-text-muted: var(--primitive-lilac-100);
+  --color-text-on-lane: var(--primitive-ink);
+  --color-text-danger: var(--primitive-red-soft);
+  --color-border-ink: var(--primitive-plum-950);
+  --color-border-soft: var(--primitive-plum-600);
+  --color-shadow-ink: var(--primitive-plum-950);
+  --color-focus: var(--primitive-purple);
+  --color-action-strong: var(--primitive-lilac-50);
+  --color-text-on-strong: var(--primitive-ink);
+  --color-success-bg: #1f4a3a;
+  --color-success-fg: var(--primitive-mint-100);
+  --color-bg-toast: var(--primitive-yellow);
+  --color-text-toast: var(--primitive-ink);
+  --color-backdrop: rgba(5, 3, 10, 0.7);
+  --gradient-wordmark: linear-gradient(90deg, var(--primitive-pink), var(--primitive-purple) 50%, var(--primitive-blue));
+}

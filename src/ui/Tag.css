@@ -1,0 +1,32 @@
+.tag {
+  display: inline-block;
+  font-size: var(--font-size-tag);
+  font-weight: var(--font-weight-bold);
+  padding: 1px var(--space-md);
+  white-space: nowrap;
+  color: var(--color-tag-fg);
+}
+.tag--effort { border-radius: var(--radius-full); border: var(--border-thin); }
+
+.effort-xs { background: var(--color-tag-effort-xs-bg); }
+.effort-s { background: var(--color-tag-effort-s-bg); }
+.effort-m { background: var(--color-tag-effort-m-bg); }
+.effort-l { background: var(--color-tag-effort-l-bg); }
+.effort-xl { background: var(--color-tag-effort-xl-bg); }
+
+/* Toggle-button form (effort picker) */
+.tag--button {
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  padding: var(--space-xs) var(--space-lg);
+  filter: saturate(0.35);
+  opacity: 0.75;
+}
+.tag--button.selected {
+  filter: none;
+  opacity: 1;
+  border-width: 2px;
+  box-shadow: var(--shadow-pop-sm);
+}

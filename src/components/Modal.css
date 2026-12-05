@@ -1,0 +1,82 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--color-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+}
+.modal {
+  background: var(--color-bg-surface);
+  border: var(--border-chunky);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-pop-lg);
+  padding: var(--space-2xl);
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  animation: modal-in 0.18s ease-out;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(10px) rotate(-1deg); }
+}
+.modal h2 { font-size: var(--font-size-modal); font-weight: var(--font-weight-black); letter-spacing: -0.02em; }
+.modal p { margin: 0; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-md); margin-top: var(--space-sm); }
+.modal-actions .spacer { margin-right: auto; }
+
+.modal fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--space-xs); }
+.modal legend {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+  padding: 0;
+  margin-bottom: var(--space-xs);
+}
+.effort-options { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+
+.choice-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.choice {
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  padding: var(--space-xs) var(--space-lg);
+  border: var(--border-thin);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+.choice[aria-pressed='true'] {
+  background: var(--color-action-toggle);
+  color: var(--color-text-on-fill);
+  border-width: 2px;
+  box-shadow: var(--shadow-pop-sm);
+}
+.field-hint { margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
+
+.thumbs { display: flex; flex-wrap: wrap; gap: var(--space-md); }
+.thumb { position: relative; }
+.thumb img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--radius-md); border: var(--border-thin); display: block; }
+.thumb button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 1;
+  font-size: 14px;
+}
+.error { color: var(--color-text-danger); margin: 0; font-weight: var(--font-weight-semibold); }
+
+@media (prefers-reduced-motion: reduce) {
+  .modal { animation: none; }
+}

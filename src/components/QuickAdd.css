@@ -1,0 +1,72 @@
+.quick-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md) var(--space-lg);
+  background: var(--color-bg-surface);
+  border: var(--border-chunky);
+  border-radius: var(--radius-xl);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-pop);
+}
+.quick-add__input {
+  font: inherit;
+  font-size: var(--font-size-quick-add);
+  font-weight: var(--font-weight-semibold);
+  padding: var(--space-md) var(--space-lg);
+  border: 2px solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-input);
+  color: var(--color-text-primary);
+  min-width: 0;
+}
+.quick-add__input::placeholder { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
+.quick-add__input:focus { outline: none; border-color: var(--color-border-ink); }
+.quick-add__controls { display: flex; gap: var(--space-md); align-items: center; }
+.quick-add__lane {
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-chunky);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+.quick-add__hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+.quick-add__hint kbd {
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  border: var(--border-thin);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-xs);
+  background: var(--color-action-primary);
+  color: var(--color-text-on-fill);
+}
+
+.segmented {
+  display: inline-flex;
+  border: var(--border-chunky);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  box-shadow: var(--shadow-pop-sm);
+}
+.segmented button {
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  border: 0;
+  background: var(--color-bg-card);
+  color: var(--color-text-muted);
+  padding: var(--space-sm) var(--space-lg);
+  cursor: pointer;
+}
+.segmented button + button { border-left: var(--border-chunky); }
+.segmented button[aria-pressed='true'] { background: var(--color-action-toggle); color: var(--color-text-on-fill); }
+
+@media (max-width: 640px) {
+  .quick-add { grid-template-columns: minmax(0, 1fr); }
+  .quick-add__controls { flex-wrap: wrap; }
+}

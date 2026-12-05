@@ -2,8 +2,8 @@
 
 **Catch everything. Do three things.**
 
-Flowboard is a calm personal task board for people who capture a lot and finish best with a short list.
-Dump anything into the quick-add box, sort it into colored lanes, and pull at most **three tasks into Today**.
+Flowboard is a bright, bold task board for the creative ADHD mind, built for people who capture a lot and finish best with a short list.
+Dump every idea and task into the quick-add box, sort them into colorful lanes, and pull at most **three tasks into Today**.
 Nothing nags: due dates read plainly ("Was due Dec 3", never "overdue"), and stale tasks rest in Someday instead of piling up.
 
 It is a single-user app. You sign in with an emailed link, and your data is private to your account.

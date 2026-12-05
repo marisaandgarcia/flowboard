@@ -190,6 +190,19 @@ describe('stylesheets', () => {
     expect(read('src/index.css')).toMatch(/\.sr-only\s*\{[\s\S]*?clip-path/)
   })
 
+  it('makes the card title a real button whose hit area covers the card, with a card-wide focus ring', () => {
+    const css = read('src/components/Card.css')
+    expect(css).toMatch(/\.card-title-btn::after\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0/)
+    expect(css).toMatch(/\.card-title-btn:focus-visible::after\s*\{[^}]*outline:\s*3px solid var\(--color-focus\)/)
+    expect(css).toMatch(/\.card-actions > \*\s*\{[^}]*z-index:\s*1/)
+  })
+
+  it('does not make the whole card a focusable, click-only element', () => {
+    const card = read('src/components/Card.tsx')
+    expect(card).not.toMatch(/tabIndex/)
+    expect(card).toMatch(/aria-labelledby=\{titleId\}/)
+  })
+
   it('locks page scrolling while a modal is open', () => {
     expect(read('src/components/Modal.css')).toMatch(/body:has\(dialog\[open\]\)\s*\{\s*overflow:\s*hidden/)
   })

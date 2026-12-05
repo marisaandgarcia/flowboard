@@ -16,10 +16,22 @@ export default function EffortTag({ size, label, onClick, selected, title }: Pro
   const text = label ?? `Effort ${size}`
   if (onClick) {
     return (
-      <button type="button" className={`${cls} tag--button`} title={title} aria-pressed={!!selected} onClick={onClick}>
+      <button
+        type="button"
+        className={`${cls} tag--button`}
+        title={title}
+        aria-label={title}
+        aria-pressed={!!selected}
+        onClick={onClick}
+      >
         {text}
       </button>
     )
   }
-  return <span className={cls}>{text}</span>
+  return (
+    <span className={cls}>
+      <span className="sr-only">Effort </span>
+      {text}
+    </span>
+  )
 }

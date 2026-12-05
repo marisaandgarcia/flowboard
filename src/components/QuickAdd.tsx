@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Project, Status } from '../types'
-import { Button } from '../ui'
+import { Button, Emoji } from '../ui'
 import './QuickAdd.css'
 
 const LANE_KEY = 'flowboard.lastLane'
@@ -9,6 +9,8 @@ const LANE_KEY = 'flowboard.lastLane'
 interface Props {
   projects: Project[]
   onAdd: (input: { title: string; status: Status; projectId: string | null }) => void
+  /** Single-key shortcuts (N to jump here) can be switched off. */
+  shortcutsEnabled?: boolean
 }
 
 function readLastLane(): string {
@@ -19,7 +21,7 @@ function readLastLane(): string {
   }
 }
 
-export default function QuickAdd({ projects, onAdd }: Props) {
+export default function QuickAdd({ projects, onAdd, shortcutsEnabled = true }: Props) {
   const [title, setTitle] = useState('')
   const [kind, setKind] = useState<'task' | 'idea'>('task')
   const [laneId, setLaneId] = useState(readLastLane)
@@ -27,6 +29,7 @@ export default function QuickAdd({ projects, onAdd }: Props) {
 
   // Press N anywhere (outside a text field) to jump here.
   useEffect(() => {
+    if (!shortcutsEnabled) return
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       if (t.closest('input, textarea, select, [contenteditable], dialog') || e.metaKey || e.ctrlKey || e.altKey) return
@@ -37,7 +40,7 @@ export default function QuickAdd({ projects, onAdd }: Props) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [shortcutsEnabled])
 
   const lane = projects.some((p) => p.id === laneId) ? laneId : ''
 
@@ -68,7 +71,7 @@ export default function QuickAdd({ projects, onAdd }: Props) {
             Task
           </button>
           <button type="button" aria-pressed={kind === 'idea'} onClick={() => setKind('idea')}>
-            💡 Idea
+            <Emoji>💡 </Emoji>Idea
           </button>
         </div>
         <select
@@ -96,7 +99,7 @@ export default function QuickAdd({ projects, onAdd }: Props) {
         </Button>
       </div>
       <p className="quick-add__hint">
-        Just the title is fine. Details can wait. <kbd>N</kbd> adds, <kbd>/</kbd> searches, and on a focused card <kbd>T</kbd> sends it to Today and <kbd>D</kbd> marks it done.
+        Just the title is fine. Details can wait. Press <kbd>?</kbd> for keyboard shortcuts.
       </p>
     </form>
   )

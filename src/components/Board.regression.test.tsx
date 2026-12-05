@@ -1,5 +1,5 @@
 // Regression tests for the behaviour added or fixed during today's UX, accessibility and security audits.
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import Board from './Board'
@@ -11,8 +11,9 @@ async function openBoard() {
   await waitFor(() => expect(screen.queryByLabelText(/loading your board/i)).not.toBeInTheDocument())
   return user
 }
-const card = (title: string) => screen.getByRole('article', { name: new RegExp(`^${title}\\.`) })
-const maybeCard = (title: string) => screen.queryByRole('article', { name: new RegExp(`^${title}\\.`) })
+const card = (title: string) => screen.getByRole('article', { name: title })
+const maybeCard = (title: string) => screen.queryByRole('article', { name: title })
+const titleButton = (title: string) => within(card(title)).getByRole('button', { name: title })
 const daysFromNow = (n: number) => {
   const d = new Date()
   d.setDate(d.getDate() + n)
@@ -59,7 +60,7 @@ describe('keyboard shortcuts', () => {
   it('ignores the single-key shortcuts while a dialog is open (regression: keys leaked behind modals)', async () => {
     db.cards.push(cardRow({ title: 'Anything' }))
     const user = await openBoard()
-    await user.click(card('Anything'))
+    await user.click(titleButton('Anything'))
     screen.getByRole('button', { name: 'Cancel' }).focus()
     await user.keyboard('n')
     expect(screen.getByLabelText('New task or idea')).not.toHaveFocus()
@@ -68,10 +69,10 @@ describe('keyboard shortcuts', () => {
   it('"T" sends the focused card to Today and "D" marks it done', async () => {
     db.cards.push(cardRow({ id: 'c1', title: 'Quick one' }), cardRow({ id: 'c2', title: 'Other one' }))
     const user = await openBoard()
-    card('Quick one').focus()
+    titleButton('Quick one').focus()
     await user.keyboard('t')
     await waitFor(() => expect(db.cards.find((c) => c.id === 'c1')?.column_id).toBe('today'))
-    card('Other one').focus()
+    titleButton('Other one').focus()
     await user.keyboard('d')
     await waitFor(() => expect(db.cards.find((c) => c.id === 'c2')?.column_id).toBe('done'))
   })
@@ -79,7 +80,7 @@ describe('keyboard shortcuts', () => {
   it('Ctrl+Z does not undo while you are typing in a field', async () => {
     db.cards.push(cardRow({ id: 'c1', title: 'Stay put' }))
     const user = await openBoard()
-    await user.click(within(card('Stay put')).getByRole('button', { name: '+ Today' }))
+    await user.click(within(card('Stay put')).getByRole('button', { name: /^\+ Today/ }))
     await waitFor(() => expect(db.cards[0].column_id).toBe('today'))
     await user.click(screen.getByLabelText('Search cards'))
     await user.keyboard('{Control>}z{/Control}')
@@ -91,10 +92,10 @@ describe('dialog focus (regression)', () => {
   it('returns focus to the card after the editor closes', async () => {
     db.cards.push(cardRow({ title: 'Focus me' }))
     const user = await openBoard()
-    await user.click(card('Focus me'))
+    await user.click(titleButton('Focus me'))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(card('Focus me')).toHaveFocus()
+    expect(titleButton('Focus me')).toHaveFocus()
   })
 })
 
@@ -169,7 +170,7 @@ describe('search and lane filter', () => {
     await user.click(within(screen.getByRole('group', { name: 'Show lane' })).getByRole('button', { name: 'Garden' }))
     await user.selectOptions(screen.getByLabelText('Lane'), 'Podcast')
     await user.type(screen.getByLabelText('New task or idea'), 'Visible please{Enter}')
-    expect(await screen.findByRole('article', { name: /^Visible please\./ })).toBeInTheDocument()
+    expect(await screen.findByRole('article', { name: 'Visible please' })).toBeInTheDocument()
   })
 })
 
@@ -206,7 +207,7 @@ describe('Someday and Done', () => {
     db.cards.push(cardRow({ title: 'Resting', column_id: 'someday' }))
     const user = await openBoard()
     await user.click(screen.getByRole('button', { name: /someday/i }))
-    await user.click(within(card('Resting')).getByRole('button', { name: 'Back to Up next' }))
+    await user.click(within(card('Resting')).getByRole('button', { name: /^Back to Up next/ }))
     await waitFor(() => expect(db.cards[0].column_id).toBe('next'))
   })
 
@@ -221,7 +222,7 @@ describe('Someday and Done', () => {
 
 describe('confetti (regression: no longer on every completion)', () => {
   const finish = async (user: ReturnType<typeof userEvent.setup>, title: string) =>
-    user.click(within(card(title)).getByRole('button', { name: '✓ Done' }))
+    user.click(within(card(title)).getByRole('button', { name: /^Done/ }))
 
   it('celebrates your first win of the day', async () => {
     db.cards.push(cardRow({ title: 'A', column_id: 'today' }), cardRow({ title: 'B', column_id: 'today' }))
@@ -281,7 +282,7 @@ describe('"On the horizon" and due dates', () => {
   it('moves a due task into Today from the strip', async () => {
     db.cards.push(cardRow({ id: 'soon', title: 'File taxes', due_date: daysFromNow(1) }))
     const user = await openBoard()
-    await user.click(screen.getByRole('button', { name: 'Move File taxes to Today' }))
+    await user.click(within(screen.getByRole('region', { name: 'Coming up' })).getByRole('button', { name: '+ Today: File taxes' }))
     await waitFor(() => expect(db.cards[0].column_id).toBe('today'))
   })
 
@@ -308,7 +309,7 @@ describe('"What should I do?" picker', () => {
 
     await user.click(within(dialog).getByRole('button', { name: /needs focus/i }))
     await waitFor(() => expect(db.cards[0].energy).toBe('high'))
-    await user.click(within(dialog).getByRole('button', { name: 'S' }))
+    await user.click(within(dialog).getByRole('button', { name: 'S · under an hour' }))
     await waitFor(() => expect(db.cards[0].effort).toBe('S'))
   })
 
@@ -356,19 +357,3 @@ describe('lanes dialog', () => {
   })
 })
 
-describe('cards (accessibility)', () => {
-  it('name the card and its move menu by title, so repeated controls are distinguishable', async () => {
-    db.cards.push(cardRow({ title: 'Distinct title' }))
-    await openBoard()
-    expect(card('Distinct title')).toHaveAccessibleName(/^Distinct title\. Open to edit\./)
-    expect(screen.getByRole('combobox', { name: /move “distinct title” to…/i })).toBeInTheDocument()
-  })
-
-  it('opens the editor from the keyboard with Enter', async () => {
-    db.cards.push(cardRow({ title: 'Keyboard card' }))
-    await openBoard()
-    card('Keyboard card').focus()
-    fireEvent.keyDown(card('Keyboard card'), { key: 'Enter' })
-    expect(screen.getByRole('dialog', { name: 'Task' })).toBeInTheDocument()
-  })
-})

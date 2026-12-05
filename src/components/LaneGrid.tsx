@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import type { CardData, Project, Status } from '../types'
 import { useDropZone } from '../useDropZone'
+import { Emoji } from '../ui'
 import Card from './Card'
 import './LaneGrid.css'
 
@@ -23,11 +24,12 @@ interface Props {
   onUnlane: (id: string) => void
   onAdd: AddFn
   onReorder?: (draggedId: string, targetId: string) => void
+  onNudge?: (id: string, dir: -1 | 1) => void
 }
 
-const LANE_COLUMNS: { status: Status; label: string; hint: string; empty: string }[] = [
-  { status: 'next', label: '🚀 Up next', hint: 'Ready when you are. Pull one into Today.', empty: 'Nothing queued here yet.' },
-  { status: 'ideas', label: '💡 Idea parking lot', hint: 'Safe here. No pressure to act.', empty: 'No ideas parked here yet.' },
+const LANE_COLUMNS: { status: Status; icon: string; label: string; hint: string; empty: string }[] = [
+  { status: 'next', icon: '🚀', label: 'Up next', hint: 'Ready when you are. Pull one into Today.', empty: 'Nothing queued here yet.' },
+  { status: 'ideas', icon: '💡', label: 'Idea parking lot', hint: 'Safe here. No pressure to act.', empty: 'No ideas parked here yet.' },
 ]
 
 export default function LaneGrid({
@@ -43,6 +45,7 @@ export default function LaneGrid({
   onUnlane,
   onAdd,
   onReorder,
+  onNudge,
 }: Props) {
   const allLanes: { id: string | null; name: string; color: string }[] = [
     ...projects.map((p) => ({ id: p.id, name: p.name, color: p.color })),
@@ -64,7 +67,10 @@ export default function LaneGrid({
         <div className="lanes-corner" />
         {LANE_COLUMNS.map((col) => (
           <div key={col.status} className="lanes-colhead">
-            <h2>{col.label}</h2>
+            <h2>
+              <Emoji>{col.icon} </Emoji>
+              {col.label}
+            </h2>
             <p>{col.hint}</p>
           </div>
         ))}
@@ -122,6 +128,7 @@ export default function LaneGrid({
                 onMove={onMove}
                 onAdd={onAdd}
                 onReorder={onReorder}
+                onNudge={onNudge}
               />
             ))}
           </div>
@@ -142,6 +149,7 @@ function LaneCell({
   onMove,
   onAdd,
   onReorder,
+  onNudge,
 }: {
   status: Status
   emptyText: string
@@ -153,6 +161,7 @@ function LaneCell({
   onMove: MoveFn
   onAdd: AddFn
   onReorder?: (draggedId: string, targetId: string) => void
+  onNudge?: (id: string, dir: -1 | 1) => void
 }) {
   const drop = useDropZone((id) => onMove(id, status, laneId))
   return (
@@ -161,7 +170,7 @@ function LaneCell({
       aria-label={`${laneName}, ${status === 'ideas' ? 'ideas' : 'up next'}`}
       {...drop.props}
     >
-      {cards.map((card) => (
+      {cards.map((card, i) => (
         <Card
           key={card.id}
           card={card}
@@ -169,6 +178,7 @@ function LaneCell({
           onOpen={onOpen}
           onMove={onMove}
           onDropOn={onReorder}
+          nudge={onNudge && { canUp: i > 0, canDown: i < cards.length - 1, onNudge: (dir) => onNudge(card.id, dir) }}
         />
       ))}
       {cards.length === 0 && <p className="cell-empty">{emptyText} Drop a card here, or add one.</p>}

@@ -142,3 +142,25 @@
 .img-placeholder { display: inline-block; width: 48px; height: 48px; border-radius: var(--radius-sm); border: var(--border-thin); background: var(--color-bg-surface); }
 .card--large .img-placeholder { width: 64px; height: 64px; }
 .thumb .img-placeholder { width: 72px; height: 72px; border-radius: var(--radius-md); }
+
+/* ---- The title button is the card's one control for opening it ---- */
+.card-title-btn {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  display: block;
+  width: 100%;
+  cursor: inherit;
+  letter-spacing: inherit;
+}
+/* Stretch the button's hit area over the whole card, so a click anywhere opens it */
+.card-title-btn::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+/* ...and show keyboard focus around the whole card instead of just the title text */
+.card-title-btn:focus-visible { outline-width: 0; }
+.card-title-btn:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+/* Everything else clickable sits above the stretched area */
+.card-actions > * { position: relative; z-index: 1; }

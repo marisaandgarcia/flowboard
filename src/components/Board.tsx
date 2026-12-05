@@ -6,7 +6,7 @@ import { startOfWeek } from '../dates'
 import { useTheme } from '../useTheme'
 import { signOut } from '../supabase'
 import { scrollBehavior } from '../motion'
-import { Button } from '../ui'
+import { Button, Emoji } from '../ui'
 import QuickAdd from './QuickAdd'
 import FilterBar, { SEARCH_ID } from './FilterBar'
 import TodayStrip from './TodayStrip'
@@ -18,6 +18,7 @@ import CardModal from './CardModal'
 import PickModal from './PickModal'
 import SwapModal from './SwapModal'
 import LanesModal from './LanesModal'
+import ShortcutsModal from './ShortcutsModal'
 import Confetti from './Confetti'
 import Toast from './Toast'
 import type { ToastAction, ToastState } from './Toast'
@@ -26,6 +27,7 @@ import './Board.css'
 const SOMEDAY_KEY = 'flowboard.somedayOpen'
 const COLLAPSED_KEY = 'flowboard.collapsedLanes'
 const CONFETTI_KEY = 'flowboard.confetti'
+const SHORTCUTS_KEY = 'flowboard.shortcuts'
 const CONFETTI_DAY_KEY = 'flowboard.lastConfettiDay'
 const UNDO_WINDOW_MS = 7000
 
@@ -59,6 +61,9 @@ export default function Board() {
   const [picking, setPicking] = useState(false)
   const [lanesOpen, setLanesOpen] = useState(false)
   const [swapForId, setSwapForId] = useState<string | null>(null)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [shortcutsOn, setShortcutsOn] = useState(() => readFlag(SHORTCUTS_KEY, 'on') === 'on')
+  const [refocusId, setRefocusId] = useState<string | null>(null)
   const [celebration, setCelebration] = useState<string | null>(null)
   const [toast, setToast] = useState<ToastState | null>(null)
   const [highlightId, setHighlightId] = useState<string | null>(null)
@@ -248,6 +253,33 @@ export default function Board() {
     [cards, sorted, todayFull, updateCard],
   )
 
+  /** Move a card one place up or down in its list (the non-drag way to reorder). */
+  const nudge = useCallback(
+    (id: string, dir: -1 | 1) => {
+      const target = cards.find((c) => c.id === id)
+      if (!target) return
+      const cell = sorted.filter((c) => c.status === target.status && c.projectId === target.projectId)
+      const i = cell.findIndex((c) => c.id === id)
+      const j = i + dir
+      if (i < 0 || j < 0 || j >= cell.length) return
+      ;[cell[i], cell[j]] = [cell[j], cell[i]]
+      cell.forEach((c, k) => {
+        if (c.sort !== k) updateCard(c.id, { sort: k })
+      })
+      setRefocusId(id) // the card's element moves, so put keyboard focus back on its menu
+      showToast(dir < 0 ? 'Moved up in list' : 'Moved down in list', undefined, 2500)
+    },
+    [cards, sorted, updateCard, showToast],
+  )
+
+  useEffect(() => {
+    if (!refocusId) return
+    const menu = document.querySelector<HTMLElement>(`[data-card-id="${refocusId}"] .card-move`)
+    if (!menu) return
+    setRefocusId(null)
+    menu.focus()
+  }, [refocusId, cards])
+
   const swapIn = (outgoingId: string) => {
     if (!swapFor) return
     updateCard(outgoingId, { status: 'next' })
@@ -334,21 +366,26 @@ export default function Board() {
         }
         return
       }
-      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.metaKey || e.ctrlKey || e.altKey || !shortcutsOn) return
+      if (e.key === '?') {
+        e.preventDefault()
+        setShortcutsOpen(true)
+        return
+      }
       if (e.key === '/') {
         e.preventDefault()
         document.getElementById(SEARCH_ID)?.focus()
         return
       }
       const key = e.key.toLowerCase()
-      const id = t.dataset.cardId
+      const id = t.closest<HTMLElement>('[data-card-id]')?.dataset.cardId
       if (!id || (key !== 't' && key !== 'd')) return
       e.preventDefault()
       move(id, key === 't' ? 'today' : 'done')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [move, toast, clearToast])
+  }, [move, toast, clearToast, shortcutsOn])
 
   const filtering = q !== '' || activeLane !== 'all'
   const somedayShown = somedayOpen || (q !== '' && someday.length > 0)
@@ -369,12 +406,18 @@ export default function Board() {
             aria-pressed={confettiOn}
             title="Confetti for your first win of the day and when Today is clear"
           >
-            🎉 Confetti {confettiOn ? 'on' : 'off'}
+            <Emoji>🎉 </Emoji>Confetti {confettiOn ? 'on' : 'off'}
           </Button>
           <Button onClick={cycle} aria-label={`Color mode: ${theme}. Click to change.`}>
-            {theme === 'light' ? '☀️ Light' : theme === 'dark' ? '🌙 Dark' : '🌓 Auto'}
+            <Emoji>{theme === 'light' ? '☀️ ' : theme === 'dark' ? '🌙 ' : '🌓 '}</Emoji>
+            {theme === 'light' ? 'Light' : theme === 'dark' ? 'Dark' : 'Auto'}
           </Button>
-          <Button onClick={() => setLanesOpen(true)}>🎨 Edit lanes</Button>
+          <Button onClick={() => setLanesOpen(true)}>
+            <Emoji>🎨 </Emoji>Edit lanes
+          </Button>
+          <Button onClick={() => setShortcutsOpen(true)} aria-keyshortcuts={shortcutsOn ? '?' : undefined}>
+            <Emoji>⌨️ </Emoji>Shortcuts
+          </Button>
           <Button variant="ghost" onClick={() => void signOut()}>
             Sign out
           </Button>
@@ -395,7 +438,7 @@ export default function Board() {
         </div>
       )}
 
-      <QuickAdd projects={projects} onAdd={handleAdd} />
+      <QuickAdd projects={projects} onAdd={handleAdd} shortcutsEnabled={shortcutsOn} />
 
       {loading ? (
         <BoardSkeleton />
@@ -408,6 +451,7 @@ export default function Board() {
             onMove={move}
             onPick={() => setPicking(true)}
             onReorder={sortSupported ? reorder : undefined}
+            onNudge={sortSupported ? nudge : undefined}
           />
 
           <DueSoon cards={cards} projectById={projectById} onOpen={(c) => setEditingId(c.id)} onMove={move} />
@@ -442,6 +486,7 @@ export default function Board() {
             onUnlane={unlane}
             onAdd={handleAdd}
             onReorder={sortSupported ? reorder : undefined}
+            onNudge={sortSupported ? nudge : undefined}
           />
 
           {(!filtering || someday.length > 0) && (
@@ -511,6 +556,17 @@ export default function Board() {
           onDelete={board.deleteProject}
           onReorder={board.reorderProjects}
           onClose={() => setLanesOpen(false)}
+        />
+      )}
+
+      {shortcutsOpen && (
+        <ShortcutsModal
+          enabled={shortcutsOn}
+          onToggle={(on) => {
+            setShortcutsOn(on)
+            writeFlag(SHORTCUTS_KEY, on ? 'on' : 'off')
+          }}
+          onClose={() => setShortcutsOpen(false)}
         />
       )}
 

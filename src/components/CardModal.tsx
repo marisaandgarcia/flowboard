@@ -4,7 +4,7 @@ import { EFFORTS, ENERGIES, STATUS_LABELS } from '../types'
 import type { CardData, CardPatch, Effort, Energy, Project, Status } from '../types'
 import { fileToBlob } from '../imageUtils'
 import { removeImages, uploadImage } from '../supabase'
-import { Button, EffortTag, FormField } from '../ui'
+import { Button, EffortTag, Emoji, FormField } from '../ui'
 import Modal from './Modal'
 import SignedImage from './SignedImage'
 
@@ -146,7 +146,8 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose, t
               aria-pressed={energy === en.id}
               onClick={() => setEnergy(energy === en.id ? null : en.id)}
             >
-              {en.icon} {en.label}
+              <Emoji>{en.icon} </Emoji>
+              {en.label}
             </button>
           ))}
         </div>

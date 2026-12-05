@@ -16,7 +16,7 @@ It is a single-user app. You sign in with an emailed link, and your data is priv
 - **"What should I do?"** Answer how your energy is, and it picks a task, favoring anything due soon.
 - **Someday.** Tasks untouched in Up next for 14 days rest here, with an Undo, and are never deleted.
 - **Done this week,** with a one-click "not done" and an earlier-history view.
-- **Undo** for moves, deletes and the Someday sweep. Drag and drop, a **Move to…** menu for touch, and keyboard shortcuts (`N` add, `/` search, `T` today and `D` done on a focused card).
+- **Undo** for moves, deletes and the Someday sweep. Drag and drop, plus a **Move to…** menu on every card for touch and keyboard (it can also move a card up or down its list). Keyboard shortcuts: press `?` for the list; the single-key ones can be turned off.
 - **Images** on cards, stored privately and shown through short-lived links.
 - **Light, dark and auto themes.**
 

@@ -1,0 +1,17 @@
+.shortcuts-toggle { display: flex; align-items: center; gap: var(--space-md); font-weight: var(--font-weight-bold); cursor: pointer; }
+.shortcuts-toggle input { width: 20px; height: 20px; accent-color: var(--color-action-toggle); }
+.shortcuts-head { font-size: var(--font-size-label); font-weight: var(--font-weight-black); color: var(--color-text-muted); margin-top: var(--space-sm); }
+.shortcuts-list { margin: 0; display: flex; flex-direction: column; gap: var(--space-sm); }
+.shortcuts-list > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: var(--space-lg); align-items: baseline; }
+.shortcuts-list dt, .shortcuts-list dd { margin: 0; }
+.shortcuts-list kbd {
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-bold);
+  border: var(--border-thin);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-md);
+  background: var(--color-bg-card);
+  white-space: nowrap;
+}
+.shortcuts-list--off { opacity: 0.7; }

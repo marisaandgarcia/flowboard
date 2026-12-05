@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { DragEvent, MouseEvent } from 'react'
 import { ENERGIES, STATUSES, STATUS_LABELS } from '../types'
 import type { CardData, Project, Status } from '../types'
 import { daysUntil, dueLabel } from '../dates'
-import { Button, EffortTag } from '../ui'
+import { Button, EffortTag, Emoji } from '../ui'
 import SignedImage from './SignedImage'
 import './Card.css'
 
@@ -15,20 +15,27 @@ interface Props {
   large?: boolean
   /** When set, dropping another card on this one places it just before this card. */
   onDropOn?: (draggedId: string, targetId: string) => void
+  /** Keyboard- and touch-friendly alternative to dragging a card to reorder it within its list. */
+  nudge?: { canUp: boolean; canDown: boolean; onNudge: (dir: -1 | 1) => void }
 }
 
-export default function Card({ card, project, onOpen, onMove, large, onDropOn }: Props) {
+const NUDGE_UP = '__up'
+const NUDGE_DOWN = '__down'
+
+export default function Card({ card, project, onOpen, onMove, large, onDropOn, nudge }: Props) {
   const [before, setBefore] = useState(false)
+  const titleId = useId()
   const energy = ENERGIES.find((e) => e.id === card.energy)
   const due = card.dueDate ? dueLabel(card.dueDate) : null
   const days = card.dueDate ? daysUntil(card.dueDate) : null
   const soon = days !== null && days >= 0 && days <= 1
 
-  // Buttons inside the card shouldn't also open the editor.
   const act = (status: Status) => (e: MouseEvent) => {
     e.stopPropagation()
     onMove(card.id, status)
   }
+  // Repeated button labels ("+ Today" on every card) get the card's title as hidden context.
+  const about = <span className="sr-only">: {card.title}</span>
 
   return (
     <article
@@ -36,12 +43,7 @@ export default function Card({ card, project, onOpen, onMove, large, onDropOn }:
       className={`card card--${card.status}${large ? ' card--large' : ''}${before ? ' card--before' : ''}`}
       style={{ ['--lane' as string]: `var(--lane-${project?.color ?? 'none'})` }}
       draggable
-      tabIndex={0}
-      aria-label={`${card.title}. Open to edit. Press T to move to Today, D to mark done.`}
-      onClick={() => onOpen(card)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' && e.target === e.currentTarget) onOpen(card)
-      }}
+      aria-labelledby={titleId}
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', card.id)
         e.dataTransfer.effectAllowed = 'move'
@@ -70,13 +72,20 @@ export default function Card({ card, project, onOpen, onMove, large, onDropOn }:
       }
     >
       {large && project && <span className="card-lane">{project.name}</span>}
-      <h3 className="card-title">{card.title}</h3>
+      {/* The title is a real button: it opens the editor, it's the card's one tab stop, and its
+          ::after stretches over the card so a click anywhere on the card still opens it. */}
+      <h3 className="card-title">
+        <button type="button" id={titleId} className="card-title-btn" onClick={() => onOpen(card)}>
+          {card.title}
+        </button>
+      </h3>
 
       {(energy || card.effort || due) && (
         <div className="card-tags">
           {energy && (
             <span className="card-energy" title={energy.label}>
-              {energy.icon} {large ? energy.label : ''}
+              <Emoji>{energy.icon}</Emoji>
+              {large ? ` ${energy.label}` : <span className="sr-only">{energy.label}</span>}
             </span>
           )}
           {card.effort && <EffortTag size={card.effort} label={card.effort} />}
@@ -97,26 +106,26 @@ export default function Card({ card, project, onOpen, onMove, large, onDropOn }:
       <div className="card-actions">
         {card.status === 'ideas' && (
           <Button size="small" onClick={act('next')}>
-            Make it a task
+            Make it a task{about}
           </Button>
         )}
         {(card.status === 'next' || card.status === 'someday') && (
           <Button size="small" onClick={act('today')}>
-            + Today
+            + Today{about}
           </Button>
         )}
         {card.status === 'someday' && (
           <Button size="small" onClick={act('next')}>
-            Back to Up next
+            Back to Up next{about}
           </Button>
         )}
         {card.status === 'today' && (
           <>
             <Button variant="success" onClick={act('done')}>
-              ✓ Done
+              <Emoji>✓ </Emoji>Done{about}
             </Button>
             <Button size="small" onClick={act('next')}>
-              Not today
+              Not today{about}
             </Button>
           </>
         )}
@@ -124,10 +133,11 @@ export default function Card({ card, project, onOpen, onMove, large, onDropOn }:
           className="card-move"
           aria-label={`Move “${card.title}” to…`}
           value=""
-          onClick={(e) => e.stopPropagation()}
           onChange={(e) => {
-            const status = e.target.value as Status
-            if (status) onMove(card.id, status)
+            const v = e.target.value
+            if (v === NUDGE_UP) nudge?.onNudge(-1)
+            else if (v === NUDGE_DOWN) nudge?.onNudge(1)
+            else if (v) onMove(card.id, v as Status)
           }}
         >
           <option value="">Move to…</option>
@@ -136,6 +146,16 @@ export default function Card({ card, project, onOpen, onMove, large, onDropOn }:
               {STATUS_LABELS[s]}
             </option>
           ))}
+          {nudge && (
+            <optgroup label="Order in this list">
+              <option value={NUDGE_UP} disabled={!nudge.canUp}>
+                Move up in list
+              </option>
+              <option value={NUDGE_DOWN} disabled={!nudge.canDown}>
+                Move down in list
+              </option>
+            </optgroup>
+          )}
         </select>
       </div>
     </article>

@@ -32,13 +32,14 @@ export default function DueSoon({ cards, projectById, onOpen, onMove }: Props) {
             <li key={card.id} style={{ ['--lane' as string]: `var(--lane-${p?.color ?? 'none'})` }}>
               <button type="button" className="due-soon__chip" onClick={() => onOpen(card)}>
                 <strong>{card.title}</strong>
+                {p && <span className="due-soon__lane">{p.name}</span>}
                 <span>{dueLabel(card.dueDate)}</span>
               </button>
               <button
                 type="button"
                 className="due-soon__today"
                 onClick={() => onMove(card.id, 'today')}
-                aria-label={`Move ${card.title} to Today`}
+                aria-label={`+ Today: ${card.title}`}
               >
                 + Today
               </button>

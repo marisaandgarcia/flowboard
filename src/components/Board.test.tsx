@@ -11,8 +11,10 @@ async function openBoard() {
   return user
 }
 
-const card = (title: string) => screen.getByRole('article', { name: new RegExp(`^${title}\\.`) })
-const maybeCard = (title: string) => screen.queryByRole('article', { name: new RegExp(`^${title}\\.`) })
+// A card is an <article> named by its title; its title is a button that opens the editor.
+const card = (title: string) => screen.getByRole('article', { name: title })
+const maybeCard = (title: string) => screen.queryByRole('article', { name: title })
+const titleButton = (title: string) => within(card(title)).getByRole('button', { name: title })
 const todaySection = () => screen.getByRole('region', { name: 'Today' })
 
 describe('Board: creating cards', () => {
@@ -62,13 +64,13 @@ describe('Board: editing cards', () => {
   it('opens a card, saves changes, and shows them', async () => {
     db.cards.push(cardRow({ id: 'c1', title: 'Draft outline' }))
     const user = await openBoard()
-    await user.click(card('Draft outline'))
+    await user.click(titleButton('Draft outline'))
     const dialog = screen.getByRole('dialog', { name: 'Task' })
     const title = within(dialog).getByLabelText('Title')
     await user.clear(title)
     await user.type(title, 'Final outline')
     await user.type(within(dialog).getByLabelText('Notes'), 'Ask Sam for feedback')
-    await user.click(within(dialog).getByRole('button', { name: 'M' }))
+    await user.click(within(dialog).getByRole('button', { name: /^M · / }))
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
@@ -80,7 +82,7 @@ describe('Board: editing cards', () => {
   it('does not save when you cancel', async () => {
     db.cards.push(cardRow({ title: 'Keep as is' }))
     const user = await openBoard()
-    await user.click(card('Keep as is'))
+    await user.click(titleButton('Keep as is'))
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(calls.updates).toHaveLength(0)
@@ -91,7 +93,7 @@ describe('Board: moving cards', () => {
   it('moves a task into Today with "+ Today", and Undo puts it back', async () => {
     db.cards.push(cardRow({ id: 'c1', title: 'Send invoice' }))
     const user = await openBoard()
-    await user.click(within(card('Send invoice')).getByRole('button', { name: '+ Today' }))
+    await user.click(within(card('Send invoice')).getByRole('button', { name: /^\+ Today/ }))
     expect(within(todaySection()).getByText('Send invoice')).toBeInTheDocument()
     await waitFor(() => expect(db.cards[0].column_id).toBe('today'))
 
@@ -103,7 +105,7 @@ describe('Board: moving cards', () => {
   it('marks a Today task done, lists it under "done this week", and Ctrl+Z undoes it', async () => {
     db.cards.push(cardRow({ id: 'c1', title: 'Ship it', column_id: 'today' }))
     const user = await openBoard()
-    await user.click(within(card('Ship it')).getByRole('button', { name: '✓ Done' }))
+    await user.click(within(card('Ship it')).getByRole('button', { name: /^Done/ }))
     await waitFor(() => expect(db.cards[0].column_id).toBe('done'))
     expect(db.cards[0].completed_at).not.toBeNull()
     expect(screen.getByText('done this week', { exact: false })).toBeInTheDocument()
@@ -124,7 +126,7 @@ describe('Board: moving cards', () => {
   it('turns an idea into a task with "Make it a task"', async () => {
     db.cards.push(cardRow({ id: 'c1', title: 'Podcast about bees', column_id: 'ideas' }))
     const user = await openBoard()
-    await user.click(within(card('Podcast about bees')).getByRole('button', { name: 'Make it a task' }))
+    await user.click(within(card('Podcast about bees')).getByRole('button', { name: /^Make it a task/ }))
     await waitFor(() => expect(db.cards[0].column_id).toBe('next'))
   })
 
@@ -144,7 +146,7 @@ describe('Board: moving cards', () => {
       cardRow({ id: 'n1', title: 'Newcomer', column_id: 'next' }),
     )
     const user = await openBoard()
-    await user.click(within(card('Newcomer')).getByRole('button', { name: '+ Today' }))
+    await user.click(within(card('Newcomer')).getByRole('button', { name: /^\+ Today/ }))
     const dialog = screen.getByRole('dialog', { name: 'Today is full' })
     await user.click(within(dialog).getByRole('button', { name: /swap out “two”/i }))
 
@@ -157,7 +159,7 @@ describe('Board: moving cards', () => {
     db.projects.push(projectRow({ id: 'p1', name: 'Podcast' }), projectRow({ id: 'p2', name: 'Garden' }))
     db.cards.push(cardRow({ id: 'c1', title: 'Plant bulbs', project_id: 'p1' }))
     const user = await openBoard()
-    await user.click(card('Plant bulbs'))
+    await user.click(titleButton('Plant bulbs'))
     const dialog = screen.getByRole('dialog')
     await user.selectOptions(within(dialog).getByLabelText('Lane'), 'Garden')
     await user.click(within(dialog).getByRole('button', { name: 'Save' }))
@@ -168,7 +170,7 @@ describe('Board: moving cards', () => {
 describe('Board: deleting cards', () => {
   async function deleteViaEditor(title: string) {
     const user = await openBoard()
-    await user.click(card(title))
+    await user.click(titleButton(title))
     const dialog = screen.getByRole('dialog')
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
     await user.click(within(dialog).getByRole('button', { name: 'Really delete?' }))
@@ -185,7 +187,7 @@ describe('Board: deleting cards', () => {
   it('does not delete on the first click', async () => {
     db.cards.push(cardRow({ title: 'Safe' }))
     const user = await openBoard()
-    await user.click(card('Safe'))
+    await user.click(titleButton('Safe'))
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     expect(screen.getByRole('button', { name: 'Really delete?' })).toBeInTheDocument()
     expect(calls.deletes).toHaveLength(0)
@@ -208,7 +210,7 @@ describe('Board: errors', () => {
     const { failNextWrite } = await import('../test/fakeSupabase')
     const user = await openBoard()
     failNextWrite('network down')
-    await user.click(within(card('Flaky')).getByRole('button', { name: '+ Today' }))
+    await user.click(within(card('Flaky')).getByRole('button', { name: /^\+ Today/ }))
     const banner = await screen.findByRole('alert')
     expect(banner).toHaveTextContent(/couldn't save that change/i)
     await user.click(within(banner).getByRole('button', { name: 'Dismiss' }))

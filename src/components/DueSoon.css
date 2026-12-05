@@ -24,3 +24,11 @@
 .due-soon__chip span { color: var(--color-text-muted); white-space: nowrap; }
 .due-soon__today { font-weight: var(--font-weight-bold); padding: 0 var(--space-lg); border-left: var(--border-thin); }
 .due-soon__chip:hover, .due-soon__today:hover { background: var(--color-bg-surface); }
+
+.due-soon__lane {
+  font-weight: var(--font-weight-semibold);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--lane);
+  color: var(--color-text-on-lane);
+}

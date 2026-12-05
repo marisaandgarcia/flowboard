@@ -1,7 +1,7 @@
 import { TODAY_MAX } from '../types'
 import type { CardData, Project, Status } from '../types'
 import { useDropZone } from '../useDropZone'
-import { Button } from '../ui'
+import { Button, Emoji } from '../ui'
 import Card from './Card'
 import './TodayStrip.css'
 
@@ -12,9 +12,10 @@ interface Props {
   onMove: (id: string, status: Status) => void
   onPick: () => void
   onReorder?: (draggedId: string, targetId: string) => void
+  onNudge?: (id: string, dir: -1 | 1) => void
 }
 
-export default function TodayStrip({ cards, projectById, onOpen, onMove, onPick, onReorder }: Props) {
+export default function TodayStrip({ cards, projectById, onOpen, onMove, onPick, onReorder, onNudge }: Props) {
   const drop = useDropZone((id) => onMove(id, 'today'))
   const empty = TODAY_MAX - cards.length
 
@@ -32,12 +33,12 @@ export default function TodayStrip({ cards, projectById, onOpen, onMove, onPick,
           </p>
         </div>
         <Button variant="strong" onClick={onPick}>
-          🎯 What should I do?
+          <Emoji>🎯 </Emoji>What should I do?
         </Button>
       </header>
 
       <div className="today-slots">
-        {cards.map((card) => (
+        {cards.map((card, i) => (
           <Card
             key={card.id}
             card={card}
@@ -45,6 +46,7 @@ export default function TodayStrip({ cards, projectById, onOpen, onMove, onPick,
             onOpen={onOpen}
             onMove={onMove}
             onDropOn={onReorder}
+            nudge={onNudge && { canUp: i > 0, canDown: i < cards.length - 1, onNudge: (dir) => onNudge(card.id, dir) }}
             large
           />
         ))}

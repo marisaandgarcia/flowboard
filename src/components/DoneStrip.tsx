@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { CardData, Project, Status } from '../types'
 import { useDropZone } from '../useDropZone'
+import { Emoji } from '../ui'
 import './DoneStrip.css'
 
 interface Props {
@@ -44,10 +45,14 @@ export default function DoneStrip({ cards, earlier, projectById, onOpen, onMove 
                   type="button"
                   className="done-chip"
                   onClick={() => onOpen(c)}
-                  title={`Open · completed ${shortDate(c.completedAt) || 'earlier'}`}
+                  title={[p?.name, `completed ${shortDate(c.completedAt) || 'earlier'}`].filter(Boolean).join(' · ')}
                 >
-                  ✓ {c.title}
-                  {old && <span className="done-when"> · {shortDate(c.completedAt)}</span>}
+                  <Emoji>✓ </Emoji>
+                  {c.title}
+                  {old && <span className="done-when" aria-hidden="true"> · {shortDate(c.completedAt)}</span>}
+                  <span className="sr-only">
+                    {p ? `, lane ${p.name}` : ''}, completed {shortDate(c.completedAt) || 'earlier'}
+                  </span>
                 </button>
                 <button
                   type="button"

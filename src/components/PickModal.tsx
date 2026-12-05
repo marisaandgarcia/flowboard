@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { EFFORTS, ENERGIES, TODAY_MAX } from '../types'
 import type { CardData, CardPatch, Energy, Project } from '../types'
 import { daysUntil, dueLabel } from '../dates'
-import { Button, EffortTag } from '../ui'
+import { Button, EffortTag, Emoji } from '../ui'
 import Modal from './Modal'
 import './PickModal.css'
 
@@ -75,7 +75,9 @@ export default function PickModal({ today, upNext, projectById, onStart, onTag, 
         <div className="pick-energy">
           {ENERGIES.map((en) => (
             <button key={en.id} type="button" className="pick-energy__btn" onClick={() => pickFor(en.id, seen)}>
-              <span className="pick-energy__icon">{en.icon}</span>
+              <span className="pick-energy__icon" aria-hidden="true">
+                {en.icon}
+              </span>
               {en.id === 'high' ? 'Ready to focus' : 'Running low'}
               <span className="pick-energy__sub">
                 {en.id === 'high' ? 'Any task is fair game' : 'Quick or low-energy tasks only'}
@@ -99,7 +101,12 @@ export default function PickModal({ today, upNext, projectById, onStart, onTag, 
         {project && <span className="card-lane">{project.name}</span>}
         <p className="pick-card__title">{card.title}</p>
         <div className="card-tags">
-          {en && <span className="card-energy">{en.icon} {en.label}</span>}
+          {en && (
+            <span className="card-energy">
+              <Emoji>{en.icon} </Emoji>
+              {en.label}
+            </span>
+          )}
           {card.effort && <EffortTag size={card.effort} label={card.effort} />}
         </div>
       </div>
@@ -117,7 +124,8 @@ export default function PickModal({ today, upNext, projectById, onStart, onTag, 
             <div className="choice-row">
               {ENERGIES.map((e) => (
                 <button key={e.id} type="button" className="choice" onClick={() => onTag(card.id, { energy: e.id })}>
-                  {e.icon} {e.label}
+                  <Emoji>{e.icon} </Emoji>
+                  {e.label}
                 </button>
               ))}
             </div>
@@ -125,7 +133,7 @@ export default function PickModal({ today, upNext, projectById, onStart, onTag, 
           {!card.effort && (
             <div className="choice-row">
               {EFFORTS.map((e) => (
-                <button key={e.id} type="button" className="choice" title={e.label} onClick={() => onTag(card.id, { effort: e.id })}>
+                <button key={e.id} type="button" className="choice" title={e.label} aria-label={e.label} onClick={() => onTag(card.id, { effort: e.id })}>
                   {e.id}
                 </button>
               ))}

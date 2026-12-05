@@ -8,25 +8,27 @@
 }
 .tag--effort { border-radius: var(--radius-full); border: var(--border-thin); }
 
-.effort-xs { background: var(--color-tag-effort-xs-bg); }
-.effort-s { background: var(--color-tag-effort-s-bg); }
-.effort-m { background: var(--color-tag-effort-m-bg); }
-.effort-l { background: var(--color-tag-effort-l-bg); }
-.effort-xl { background: var(--color-tag-effort-xl-bg); }
+.effort-xs { --effort-color: var(--color-tag-effort-xs-bg); background: var(--effort-color); }
+.effort-s { --effort-color: var(--color-tag-effort-s-bg); background: var(--effort-color); }
+.effort-m { --effort-color: var(--color-tag-effort-m-bg); background: var(--effort-color); }
+.effort-l { --effort-color: var(--color-tag-effort-l-bg); background: var(--effort-color); }
+.effort-xl { --effort-color: var(--color-tag-effort-xl-bg); background: var(--effort-color); }
 
-/* Toggle-button form (effort picker) */
+/* Toggle-button form (effort picker): outlined with a color stripe when off, filled when on.
+   Normal-contrast text in both states, with no opacity or desaturation. */
 .tag--button {
   font: inherit;
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
   padding: var(--space-xs) var(--space-lg);
-  filter: saturate(0.35);
-  opacity: 0.75;
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  border-left: 8px solid var(--effort-color);
 }
 .tag--button.selected {
-  filter: none;
-  opacity: 1;
+  background: var(--effort-color);
+  color: var(--color-tag-fg);
   border-width: 2px;
   box-shadow: var(--shadow-pop-sm);
 }

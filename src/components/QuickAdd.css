@@ -13,14 +13,14 @@
   font-size: var(--font-size-quick-add);
   font-weight: var(--font-weight-semibold);
   padding: var(--space-md) var(--space-lg);
-  border: 2px solid var(--color-border-soft);
+  border: 2px solid var(--color-border-control);
   border-radius: var(--radius-md);
   background: var(--color-bg-input);
   color: var(--color-text-primary);
   min-width: 0;
 }
 .quick-add__input::placeholder { color: var(--color-text-muted); font-weight: var(--font-weight-regular); }
-.quick-add__input:focus { outline: none; border-color: var(--color-border-ink); }
+.quick-add__input:focus { border-color: var(--color-focus); } /* the global focus ring stays on */
 .quick-add__controls { display: flex; gap: var(--space-md); align-items: center; }
 .quick-add__lane {
   font: inherit;

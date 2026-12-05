@@ -12,7 +12,7 @@
 }
 .lanes-row--head { padding: 0 var(--space-lg); border: 2px solid transparent; }
 .lanes-row:not(.lanes-row--head) {
-  background: color-mix(in srgb, var(--lane) 50%, var(--color-bg-page));
+  background: color-mix(in srgb, var(--lane) var(--lane-tint-row), var(--color-bg-page));
   border: var(--border-chunky);
   box-shadow: var(--shadow-pop);
   padding: var(--space-lg);
@@ -57,7 +57,7 @@
 
 .lanes-nolane {
   padding: var(--space-md);
-  border: 2px dashed var(--color-border-soft);
+  border: 2px dashed var(--color-border-control);
   border-radius: var(--radius-full);
   text-align: center;
   font-size: var(--font-size-small);
@@ -118,7 +118,7 @@
   align-self: flex-start;
   background: transparent;
   color: var(--color-text-muted);
-  border: 2px dashed var(--color-border-soft);
+  border: 2px dashed var(--color-border-control);
   border-radius: var(--radius-full);
   padding: var(--space-2xs) var(--space-lg);
   cursor: pointer;

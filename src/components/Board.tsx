@@ -5,6 +5,7 @@ import { byCardOrder, useBoard } from '../useBoard'
 import { startOfWeek } from '../dates'
 import { useTheme } from '../useTheme'
 import { signOut } from '../supabase'
+import { scrollBehavior } from '../motion'
 import { Button } from '../ui'
 import QuickAdd from './QuickAdd'
 import FilterBar, { SEARCH_ID } from './FilterBar'
@@ -137,7 +138,7 @@ export default function Board() {
           onClick: () => {
             setSomedayOpen(true)
             writeFlag(SOMEDAY_KEY, '1')
-            window.setTimeout(() => document.querySelector('.someday')?.scrollIntoView({ behavior: 'smooth' }), 50)
+            window.setTimeout(() => document.querySelector('.someday')?.scrollIntoView({ behavior: scrollBehavior() }), 50)
           },
         },
         { label: 'Undo', onClick: () => stale.forEach((c) => updateCard(c.id, { status: 'next' })) },
@@ -152,7 +153,7 @@ export default function Board() {
     const el = document.querySelector<HTMLElement>(`[data-card-id="${highlightId}"]`)
     if (!el) return
     setHighlightId(null)
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    el.scrollIntoView({ block: 'center', behavior: scrollBehavior() })
     el.classList.add('card--flash')
     window.setTimeout(() => el.classList.remove('card--flash'), 2500)
   }, [highlightId, cards])

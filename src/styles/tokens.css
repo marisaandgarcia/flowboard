@@ -63,6 +63,10 @@
   --color-border-ink: var(--primitive-ink);
   --color-border-soft: var(--primitive-sand);
   --color-border-default: var(--color-border-soft);
+  /* Boundary of inputs and drop targets. At least 3:1 on every surface (WCAG 1.4.11); sand is only decorative. */
+  --color-border-control: #6a6080;
+  /* How strongly a lane's color tints its row; kept low in dark mode so muted text stays readable. */
+  --lane-tint-row: 50%;
   --color-shadow-ink: var(--primitive-ink);
   --color-focus: #7c4dff;
 
@@ -142,7 +146,10 @@
   font-family: var(--font-family);
   color: var(--color-text-primary);
   background: var(--color-bg-page);
+  color-scheme: light dark; /* native controls and scrollbars follow the theme */
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 /* ---------- Semantic color (Dark): a night-time sketchbook ---------- */
 @media (prefers-color-scheme: dark) {
@@ -160,6 +167,11 @@
     --color-border-soft: var(--primitive-plum-600);
     --color-shadow-ink: var(--primitive-plum-950);
     --color-focus: var(--primitive-purple);
+    --color-border-control: #9486b8;
+    --lane-tint-row: 35%;
+    /* Dark outlines must be visible against dark surfaces, so they use the lighter control color */
+    --border-chunky: 2px solid var(--color-border-control);
+    --border-thin: 1.5px solid var(--color-border-control);
     --color-action-strong: var(--primitive-lilac-50);
     --color-text-on-strong: var(--primitive-ink);
     --color-success-bg: #1f4a3a;
@@ -184,6 +196,11 @@
   --color-border-soft: var(--primitive-plum-600);
   --color-shadow-ink: var(--primitive-plum-950);
   --color-focus: var(--primitive-purple);
+  --color-border-control: #9486b8;
+  --lane-tint-row: 35%;
+  /* Dark outlines must be visible against dark surfaces, so they use the lighter control color */
+  --border-chunky: 2px solid var(--color-border-control);
+  --border-thin: 1.5px solid var(--color-border-control);
   --color-action-strong: var(--primitive-lilac-50);
   --color-text-on-strong: var(--primitive-ink);
   --color-success-bg: #1f4a3a;

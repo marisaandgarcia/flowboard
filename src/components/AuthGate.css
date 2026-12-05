@@ -24,12 +24,12 @@
 .auth-card input {
   font: inherit;
   padding: var(--space-md) var(--space-lg);
-  border: 2px solid var(--color-border-soft);
+  border: 2px solid var(--color-border-control);
   border-radius: var(--radius-md);
   background: var(--color-bg-input);
   color: var(--color-text-primary);
 }
-.auth-card input:focus { outline: none; border-color: var(--color-border-ink); }
+.auth-card input:focus { border-color: var(--color-focus); } /* the global focus ring stays on */
 .auth-card .error { margin: 0; }
 .auth-loading { padding: var(--space-2xl); }
 .auth-note { margin: 0; font-weight: var(--font-weight-semibold); }

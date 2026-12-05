@@ -40,6 +40,10 @@
 .card--ideas:hover,
 .lane-cell .card--ideas:nth-child(even):hover { transform: rotate(0) translate(-1px, -2px); }
 .card--ideas .card-title { font-weight: var(--font-weight-semibold); }
+/* Idea cards sit on a solid lane color, so every line of text uses the on-lane ink (muted text fails there) */
+.card--ideas .card-energy,
+.card--ideas .card-due,
+.card--ideas .card-desc { color: var(--color-text-on-lane); }
 
 .card-lane {
   align-self: flex-start;
@@ -123,7 +127,7 @@
   font-weight: var(--font-weight-semibold);
   max-width: 120px;
   padding: var(--space-2xs) var(--space-md);
-  border: 1.5px solid var(--color-border-soft);
+  border: 1.5px solid var(--color-border-control);
   border-radius: var(--radius-full);
   background: var(--color-bg-card);
   color: var(--color-text-muted);

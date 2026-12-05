@@ -12,12 +12,12 @@
   font: inherit;
   font-weight: var(--font-weight-regular);
   padding: var(--space-md) var(--space-lg);
-  border: 2px solid var(--color-border-soft);
+  border: 2px solid var(--color-border-control);
   border-radius: var(--radius-md);
   background: var(--color-bg-input);
   color: var(--color-text-primary);
 }
 .form-field input:focus,
 .form-field select:focus,
-.form-field textarea:focus { border-color: var(--color-border-ink); outline: none; box-shadow: var(--shadow-pop-sm); }
+.form-field textarea:focus { border-color: var(--color-focus); box-shadow: var(--shadow-pop-sm); } /* the global focus ring stays on */
 .form-field textarea { resize: vertical; }

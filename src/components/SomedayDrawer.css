@@ -1,5 +1,5 @@
 .someday {
-  border: 2px dashed var(--color-border-ink);
+  border: 2px dashed var(--color-border-control);
   border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--lane-purple) 30%, var(--color-bg-surface));
   padding: var(--space-md) var(--space-lg);

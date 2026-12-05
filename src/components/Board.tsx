@@ -392,6 +392,9 @@ export default function Board() {
 
   return (
     <div className="board-wrap">
+      <a className="skip-link" href="#main-content">
+        Skip to your board
+      </a>
       <header className="app-header">
         <div>
           <h1>Flowboard</h1>
@@ -424,6 +427,7 @@ export default function Board() {
         </div>
       </header>
 
+      <main id="main-content" className="board-main" tabIndex={-1}>
       {error && (
         <div className="banner" role="alert">
           <span>{error}</span>
@@ -506,6 +510,8 @@ export default function Board() {
         </>
       )}
 
+      </main>
+
       {editing && (
         <CardModal
           key={editing.id}
@@ -579,7 +585,7 @@ export default function Board() {
 // Placeholder shapes while the board loads, so the page doesn't jump when cards arrive.
 function BoardSkeleton() {
   return (
-    <div className="skeleton" aria-busy="true" aria-label="Loading your board">
+    <div className="skeleton" role="status" aria-busy="true" aria-label="Loading your board">
       <div className="skeleton-block skeleton-today">
         <div className="skeleton-card" />
         <div className="skeleton-card" />

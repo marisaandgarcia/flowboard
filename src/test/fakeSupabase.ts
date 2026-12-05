@@ -173,13 +173,16 @@ export function resetFake() {
 }
 
 // What `import ... from './supabase'` returns while testing.
+const isValidImagePath = (p: string) => /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/i.test(p)
+
 export const supabaseModule = {
   supabase: fakeClient,
-  isValidImagePath: (p: string) => /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/i.test(p),
+  isValidImagePath,
   sendSignInLink: vi.fn(async () => 'sent' as 'sent' | 'rate-limited' | 'failed'),
   signOut: vi.fn(async () => setSession(null)),
   cachedImageUrl: () => null,
-  signedImageUrl: async (path: string) => `https://signed.test/${path}`,
+  // Like the real helper: only the app's own "<uuid>/<uuid>.jpg" paths get a link.
+  signedImageUrl: async (path: string) => (isValidImagePath(path) ? `https://signed.test/${path}` : null),
   uploadImage: vi.fn(async () => `${OWNER_ID}/${crypto.randomUUID()}.jpg`),
   removeImages: vi.fn(async () => undefined),
 }

@@ -18,12 +18,14 @@ export default function SomedayDrawer({ cards, projectById, open, onToggle, onOp
 
   return (
     <section className={`someday${drop.over ? ' drag-over' : ''}`} {...drop.props}>
-      <button type="button" className="someday-toggle" aria-expanded={open} onClick={onToggle}>
-        <span aria-hidden="true">{open ? '▾' : '▸'}</span> Someday <span className="lane-count">{cards.length}</span>
-        <span className="someday-note">
-          Resting, not forgotten. Tasks land here after {STALE_DAYS} days untouched.
-        </span>
-      </button>
+      <h2 className="someday-heading">
+        <button type="button" className="someday-toggle" aria-expanded={open} onClick={onToggle}>
+          <span aria-hidden="true">{open ? '▾' : '▸'}</span> Someday <span className="lane-count">{cards.length}</span>
+          <span className="someday-note">
+            Resting, not forgotten. Tasks land here after {STALE_DAYS} days untouched.
+          </span>
+        </button>
+      </h2>
       {open && (
         <div className="someday-body">
           {cards.length === 0 ? (

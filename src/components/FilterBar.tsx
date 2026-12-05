@@ -21,7 +21,7 @@ export default function FilterBar({ projects, query, onQuery, lane, onLane, resu
   ]
 
   return (
-    <div className="filter-bar">
+    <div className="filter-bar" role="search" aria-label="Filter cards">
       <p className="sr-only" role="status" aria-live="polite">
         {resultCount === null ? '' : `${resultCount} ${resultCount === 1 ? 'card matches' : 'cards match'} your search.`}
       </p>

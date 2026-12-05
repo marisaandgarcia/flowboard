@@ -203,7 +203,42 @@ describe('stylesheets', () => {
     expect(card).toMatch(/aria-labelledby=\{titleId\}/)
   })
 
+  it('keeps every small control at least 24 by 24 pixels (WCAG 2.5.8)', () => {
+    const css = read('src/index.css')
+    const block = css.match(/Minimum target size[\s\S]*?\{\s*min-width:\s*24px;\s*min-height:\s*24px;\s*\}/)
+    expect(block, 'the shared minimum-size rule').toBeTruthy()
+    for (const selector of ['.lane-order button', '.done-undo', '.done-more', '.lane-toggle', '.due-soon__today', '.cell-add', '.card-move', '.btn--small', '.filter-chip', '.toast-action']) {
+      expect(block![0], selector).toContain(selector)
+    }
+    expect(read('src/components/LanesModal.css')).toMatch(/\.swatch \{[^}]*width: 24px;[^}]*height: 24px;/)
+    expect(read('src/components/Modal.css')).toMatch(/\.thumb button \{[\s\S]*?width: 24px;\s*height: 24px;/)
+  })
+
+  it('has a skip link that stays off-screen until it is focused', () => {
+    const css = read('src/index.css')
+    expect(css).toMatch(/\.skip-link\s*\{[^}]*top:\s*-100px/)
+    expect(css).toMatch(/\.skip-link:focus\s*\{[^}]*top:\s*var\(--space-md\)/)
+  })
+
+  it('shows keyboard focus on the colour swatch dot, since the radio itself is invisible', () => {
+    expect(read('src/components/LanesModal.css')).toMatch(/\.swatch input:focus-visible \+ \.swatch__dot\s*\{[^}]*outline:\s*3px solid/)
+  })
+
   it('locks page scrolling while a modal is open', () => {
     expect(read('src/components/Modal.css')).toMatch(/body:has\(dialog\[open\]\)\s*\{\s*overflow:\s*hidden/)
+  })
+})
+
+describe('lint rules that guard accessibility (regression)', () => {
+  const lint = JSON.parse(read('.oxlintrc.json'))
+
+  it('turns on the jsx-a11y plugin', () => {
+    expect(lint.plugins).toContain('jsx-a11y')
+  })
+
+  it('fails the build on the rules that catch real problems', () => {
+    for (const rule of ['alt-text', 'label-has-associated-control', 'click-events-have-key-events', 'no-static-element-interactions', 'no-noninteractive-tabindex', 'aria-props', 'aria-role', 'role-has-required-aria-props', 'tabindex-no-positive', 'no-aria-hidden-on-focusable']) {
+      expect(lint.rules[`jsx-a11y/${rule}`], rule).toBe('error')
+    }
   })
 })

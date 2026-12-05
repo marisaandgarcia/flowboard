@@ -30,8 +30,15 @@ describe('card semantics (regression: the whole card used to be one focusable, c
     await openBoard()
     const article = card('Plan the zine')
     expect(article).not.toHaveAttribute('tabindex')
-    const heading = within(article).getByRole('heading', { level: 3 })
+    // In a lane, a card sits one level below the lane's own heading.
+    const heading = within(article).getByRole('heading', { level: 4 })
     expect(within(heading).getByRole('button', { name: 'Plan the zine' })).toBeInTheDocument()
+  })
+
+  it('uses a level-3 heading for cards in Today, under the "Today" heading', async () => {
+    db.cards.push(cardRow({ title: 'On today list', column_id: 'today' }))
+    await openBoard()
+    expect(within(card('On today list')).getByRole('heading', { level: 3 })).toBeInTheDocument()
   })
 
   it('opens the editor from the keyboard with Enter or Space on the title', async () => {
@@ -277,5 +284,119 @@ describe('single-key shortcuts setting (regression: N and / could not be turned 
     await user.keyboard('n')
     expect(screen.getByLabelText('New task or idea')).toHaveFocus()
     expect(localStorage.getItem('flowboard.shortcuts')).toBe('on')
+  })
+})
+
+describe('page structure (regression, step 4)', () => {
+  it('has one main landmark, a banner, and a search landmark', async () => {
+    await openBoard()
+    const main = screen.getByRole('main')
+    expect(main).toHaveAttribute('id', 'main-content')
+    expect(screen.getAllByRole('main')).toHaveLength(1)
+    // (Testing Library calls every <header> a banner; only the page-level one is, which axe checks.)
+    const pageHeader = document.querySelector('header.app-header')!
+    expect(pageHeader.parentElement).toHaveClass('board-wrap')
+    expect(main.contains(pageHeader)).toBe(false)
+    expect(within(main).getByRole('search', { name: 'Filter cards' })).toBeInTheDocument()
+  })
+
+  it('keeps the quick-add box, strips and lanes inside main, and the header outside it', async () => {
+    db.cards.push(cardRow({ title: 'Inside main' }))
+    await openBoard()
+    const main = screen.getByRole('main')
+    expect(within(main).getByLabelText('New task or idea')).toBeInTheDocument()
+    expect(within(main).getByRole('article', { name: 'Inside main' })).toBeInTheDocument()
+    expect(within(main).queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(within(document.querySelector<HTMLElement>('header.app-header')!).getByRole('heading', { level: 1, name: 'Flowboard' })).toBeInTheDocument()
+  })
+
+  it('offers a skip link as the first tab stop, pointing at main', async () => {
+    const user = await openBoard()
+    await user.tab()
+    const skip = screen.getByRole('link', { name: 'Skip to your board' })
+    expect(skip).toHaveFocus()
+    expect(skip).toHaveAttribute('href', '#main-content')
+    expect(screen.getByRole('main')).toHaveAttribute('tabindex', '-1') // so the jump can move focus into it
+  })
+
+  it('makes Someday a real heading with the toggle inside it', async () => {
+    await openBoard()
+    const heading = screen.getByRole('heading', { level: 2, name: /someday/i })
+    expect(within(heading).getByRole('button', { name: /someday/i })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('makes each lane name a heading, with the lane\'s cells as labelled groups', async () => {
+    db.projects.push(projectRow({ id: 'p1', name: 'Podcast' }))
+    await openBoard()
+    expect(screen.getByRole('heading', { level: 3, name: 'Podcast' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Podcast, up next' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Podcast, ideas' })).toBeInTheDocument()
+  })
+
+  it('gives the loading skeleton a status role so it is announced', () => {
+    render(<Board />)
+    expect(screen.getByRole('status', { name: /loading your board/i })).toHaveAttribute('aria-busy', 'true')
+  })
+})
+
+describe('attachment images (regression: thumbnails had empty alt text)', () => {
+  const PATH = '11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222.jpg'
+
+  it('describes a thumbnail on a card by its position and the card title', async () => {
+    db.cards.push(cardRow({ title: 'Mood board', image_paths: [PATH] }))
+    await openBoard()
+    expect(await screen.findByAltText('Attachment 1 of Mood board')).toHaveAttribute('src', `https://signed.test/${PATH}`)
+  })
+
+  it('does the same in the card editor', async () => {
+    db.cards.push(cardRow({ title: 'Mood board', image_paths: [PATH] }))
+    const user = await openBoard()
+    await user.click(titleButton('Mood board'))
+    const dialog = screen.getByRole('dialog')
+    expect(await within(dialog).findByAltText('Attachment 1 of Mood board')).toBeInTheDocument()
+  })
+
+  it('never loads an image from a path that is not one of the app\'s own', async () => {
+    db.cards.push(cardRow({ title: 'Sneaky', image_paths: ['https://evil.test/tracker.jpg', '../../other-user.jpg'] }))
+    await openBoard()
+    expect(document.querySelector('img')).toBeNull()
+  })
+})
+
+describe('lane colour picker (regression: custom radio buttons without arrow keys)', () => {
+  const openLanes = async () => {
+    db.projects.push(projectRow({ id: 'p1', name: 'Podcast', color: 'pink' }))
+    const user = await openBoard()
+    await user.click(screen.getByRole('button', { name: /edit lanes/i }))
+    return { user, dialog: screen.getByRole('dialog', { name: 'Lanes' }) }
+  }
+
+  it('is a group of native radio buttons named by colour, with the current one checked', async () => {
+    const { dialog } = await openLanes()
+    const group = within(dialog).getByRole('radiogroup', { name: 'Podcast color' })
+    const radios = within(group).getAllByRole('radio')
+    expect(radios).toHaveLength(8)
+    expect(radios.every((r) => r.tagName === 'INPUT' && r.getAttribute('type') === 'radio')).toBe(true)
+    expect(within(group).getByRole('radio', { name: 'pink' })).toBeChecked()
+    expect(within(group).getAllByRole('radio', { checked: true })).toHaveLength(1)
+  })
+
+  it('changes the lane colour when one is chosen', async () => {
+    const { user, dialog } = await openLanes()
+    const group = within(within(dialog).getByRole('radiogroup', { name: 'Podcast color' }))
+    await user.click(group.getByRole('radio', { name: 'teal' }))
+    await waitFor(() => expect(db.projects[0].color).toBe('teal'))
+  })
+
+  it('moves between colours with the arrow keys, the way radio groups do', async () => {
+    const { user, dialog } = await openLanes()
+    within(within(dialog).getByRole('radiogroup', { name: 'Podcast color' })).getByRole('radio', { name: 'pink' }).focus()
+    await user.keyboard('{ArrowRight}')
+    await waitFor(() => expect(db.projects[0].color).not.toBe('pink'))
+  })
+
+  it('has its own radio group for a new lane', async () => {
+    const { dialog } = await openLanes()
+    expect(within(dialog).getByRole('radiogroup', { name: 'New lane color' })).toBeInTheDocument()
   })
 })

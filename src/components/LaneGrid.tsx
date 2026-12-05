@@ -90,7 +90,9 @@ export default function LaneGrid({
         const label = (
           <div className="lane-label">
             <span className="lane-dot" aria-hidden="true" />
-            <span className="lane-name">{lane.name}</span>
+            <h3 className="lane-heading">
+              <span className="lane-name">{lane.name}</span>
+            </h3>
             <span className="lane-count">
               {laneCards.length} {laneCards.length === 1 ? 'card' : 'cards'}
             </span>
@@ -167,6 +169,7 @@ function LaneCell({
   return (
     <div
       className={`lane-cell lane-cell--${status}${drop.over ? ' drag-over' : ''}`}
+      role="group"
       aria-label={`${laneName}, ${status === 'ideas' ? 'ideas' : 'up next'}`}
       {...drop.props}
     >
@@ -178,6 +181,7 @@ function LaneCell({
           onOpen={onOpen}
           onMove={onMove}
           onDropOn={onReorder}
+          headingLevel={4}
           nudge={onNudge && { canUp: i > 0, canDown: i < cards.length - 1, onNudge: (dir) => onNudge(card.id, dir) }}
         />
       ))}

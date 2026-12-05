@@ -23,3 +23,35 @@ h1, h2, h3 { margin: 0; font-family: var(--font-display); }
   white-space: nowrap;
   border: 0;
 }
+
+/* Skip link: the first tab stop on the board; hidden until it has focus */
+.skip-link {
+  position: absolute;
+  left: var(--space-xl);
+  top: -100px;
+  z-index: 200;
+  padding: var(--space-md) var(--space-xl);
+  background: var(--color-action-primary);
+  color: var(--color-text-on-action);
+  border: var(--border-chunky);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+.skip-link:focus { top: var(--space-md); }
+
+/* Minimum target size (WCAG 2.5.8): every small control is at least 24 by 24 CSS pixels */
+.lane-order button,
+.done-undo,
+.done-more,
+.lane-toggle,
+.due-soon__chip,
+.due-soon__today,
+.cell-add,
+.card-move,
+.btn--small,
+.filter-chip,
+.toast-action {
+  min-width: 24px;
+  min-height: 24px;
+}

@@ -13,6 +13,8 @@ interface Props {
   onOpen: (card: CardData) => void
   onMove: (id: string, status: Status) => void
   large?: boolean
+  /** Cards in a lane sit under the lane's own heading, so they use one level lower. */
+  headingLevel?: 3 | 4
   /** When set, dropping another card on this one places it just before this card. */
   onDropOn?: (draggedId: string, targetId: string) => void
   /** Keyboard- and touch-friendly alternative to dragging a card to reorder it within its list. */
@@ -22,7 +24,8 @@ interface Props {
 const NUDGE_UP = '__up'
 const NUDGE_DOWN = '__down'
 
-export default function Card({ card, project, onOpen, onMove, large, onDropOn, nudge }: Props) {
+export default function Card({ card, project, onOpen, onMove, large, headingLevel = 3, onDropOn, nudge }: Props) {
+  const Heading = `h${headingLevel}` as 'h3' | 'h4'
   const [before, setBefore] = useState(false)
   const titleId = useId()
   const energy = ENERGIES.find((e) => e.id === card.energy)
@@ -38,6 +41,7 @@ export default function Card({ card, project, onOpen, onMove, large, onDropOn, n
   const about = <span className="sr-only">: {card.title}</span>
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- drag and drop is a pointer shortcut; the card's Move to… menu does the same for keyboard and touch
     <article
       data-card-id={card.id}
       className={`card card--${card.status}${large ? ' card--large' : ''}${before ? ' card--before' : ''}`}
@@ -74,11 +78,11 @@ export default function Card({ card, project, onOpen, onMove, large, onDropOn, n
       {large && project && <span className="card-lane">{project.name}</span>}
       {/* The title is a real button: it opens the editor, it's the card's one tab stop, and its
           ::after stretches over the card so a click anywhere on the card still opens it. */}
-      <h3 className="card-title">
+      <Heading className="card-title">
         <button type="button" id={titleId} className="card-title-btn" onClick={() => onOpen(card)}>
           {card.title}
         </button>
-      </h3>
+      </Heading>
 
       {(energy || card.effort || due) && (
         <div className="card-tags">
@@ -97,8 +101,8 @@ export default function Card({ card, project, onOpen, onMove, large, onDropOn, n
 
       {card.images.length > 0 && (
         <div className="card-images">
-          {card.images.slice(0, large ? 3 : 1).map((src) => (
-            <SignedImage key={src} path={src} alt="" draggable={false} />
+          {card.images.slice(0, large ? 3 : 1).map((src, i) => (
+            <SignedImage key={src} path={src} alt={`Attachment ${i + 1} of ${card.title}`} draggable={false} />
           ))}
         </div>
       )}

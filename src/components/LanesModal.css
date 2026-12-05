@@ -24,25 +24,17 @@
 .lane-edit--new { border-style: dashed; box-shadow: none; }
 
 .swatches { display: flex; gap: var(--space-xs); }
-.swatch {
-  width: 22px;
-  height: 22px;
-  padding: 0;
+/* A native radio sits invisibly over a 24px coloured dot: the dot is what you see, the radio is what you tab to. */
+.swatch { position: relative; display: inline-flex; width: 24px; height: 24px; cursor: pointer; }
+.swatch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.swatch__dot {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   border: var(--border-thin);
-  cursor: pointer;
+  background: var(--swatch);
+  transition: transform 0.08s;
 }
-.swatch[aria-checked='true'] { transform: scale(1.2); border-width: 3px; box-shadow: var(--shadow-pop-sm); }
-
-.lane-order { display: flex; flex-direction: column; gap: 2px; }
-.lane-order button {
-  font-size: 9px;
-  line-height: 1;
-  padding: 2px 6px;
-  cursor: pointer;
-  border: var(--border-thin);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg-card);
-  color: var(--color-text-primary);
-}
-.lane-order button:disabled { opacity: 0.3; cursor: default; }
+.swatch input:checked + .swatch__dot { transform: scale(1.2); border-width: 3px; box-shadow: var(--shadow-pop-sm); }
+.swatch input:focus-visible + .swatch__dot { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .swatch__dot { transition: none; } }

@@ -5,6 +5,7 @@
   padding: var(--space-md) var(--space-lg);
 }
 .someday.drag-over { background: color-mix(in srgb, var(--lane-purple) 45%, var(--color-bg-surface)); }
+.someday-heading { margin: 0; font-size: inherit; }
 .someday-toggle {
   font: inherit;
   display: flex;

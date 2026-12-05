@@ -206,7 +206,7 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose, t
           <div className="thumbs">
             {images.map((src, i) => (
               <div className="thumb" key={src}>
-                <SignedImage path={src} alt={`Attachment ${i + 1}`} />
+                <SignedImage path={src} alt={`Attachment ${i + 1} of ${card.title}`} />
                 <Button
                   size="small"
                   aria-label={`Remove image ${i + 1}`}

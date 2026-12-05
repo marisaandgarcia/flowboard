@@ -42,6 +42,7 @@ export default function Modal({ title, onClose, children, onSubmit }: Props) {
   )
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a click on the dimmed backdrop (the <dialog> itself) closes it; Escape and the Cancel/Close buttons are the keyboard routes
     <dialog
       ref={dialogRef}
       className="modal-shell"

@@ -15,20 +15,26 @@ interface Props {
   onClose: () => void
 }
 
-function Swatches({ value, onChange, label }: { value: LaneColor; onChange: (c: LaneColor) => void; label: string }) {
+// Native radio buttons: one tab stop for the group, arrow keys to choose, and each swatch named by its colour.
+function Swatches({
+  value,
+  onChange,
+  label,
+  name,
+}: {
+  value: LaneColor
+  onChange: (c: LaneColor) => void
+  label: string
+  name: string
+}) {
   return (
     <div className="swatches" role="radiogroup" aria-label={label}>
       {LANE_COLORS.map((c) => (
-        <button
-          key={c}
-          type="button"
-          role="radio"
-          aria-checked={value === c}
-          aria-label={c}
-          className="swatch"
-          style={{ background: `var(--lane-${c})` }}
-          onClick={() => onChange(c)}
-        />
+        <label key={c} className="swatch" style={{ ['--swatch' as string]: `var(--lane-${c})` }}>
+          <input type="radio" name={name} value={c} checked={value === c} onChange={() => onChange(c)} />
+          <span className="swatch__dot" aria-hidden="true" />
+          <span className="sr-only">{c}</span>
+        </label>
       ))}
     </div>
   )
@@ -74,7 +80,12 @@ function LaneRow({
           }
         }}
       />
-      <Swatches value={project.color} label={`${project.name} color`} onChange={(color) => onUpdate(project.id, { color })} />
+      <Swatches
+        name={`lane-color-${project.id}`}
+        value={project.color}
+        label={`${project.name} color`}
+        onChange={(color) => onUpdate(project.id, { color })}
+      />
       <Button size="small" variant="danger" onClick={() => (confirm ? onDelete(project.id) : setConfirm(true))}>
         {confirm ? 'Sure? Cards stay' : 'Delete'}
       </Button>
@@ -118,7 +129,7 @@ export default function LanesModal({ projects, onAdd, onUpdate, onDelete, onReor
       </ul>
       <form className="lane-edit lane-edit--new" onSubmit={add} style={{ ['--lane' as string]: `var(--lane-${color})` }}>
         <input aria-label="New lane name" placeholder="New lane, e.g. Podcast" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-        <Swatches value={color} onChange={setColor} label="New lane color" />
+        <Swatches name="new-lane-color" value={color} onChange={setColor} label="New lane color" />
         <Button size="small" type="submit" variant="primary" disabled={!name.trim()}>
           Add
         </Button>

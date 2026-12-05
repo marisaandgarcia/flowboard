@@ -67,6 +67,19 @@ Authentication → URL Configuration → Redirect URLs so the sign-in link can r
 | `npm test` | Run the test suite once (Vitest and React Testing Library). It uses an in-memory fake of Supabase, so it never touches a real database. |
 | `npm run test:watch` | Re-run tests as you edit |
 
+## Accessibility
+
+Flowboard aims for **WCAG 2.2 level AA**. It is checked automatically, and the checks run in CI:
+
+- **axe-core scans** (`src/regression/axe.test.tsx`) of the sign-in page, a fully populated board and every dialog.
+- **Colour contrast** is verified from the real design tokens in both themes (`src/regression/accessibility.test.ts`), because jsdom can't measure it.
+- **Lint rules** from `jsx-a11y` fail the build on missing alt text, unlabeled controls, click-only elements and similar.
+- Behaviour tests cover focus handling, shortcuts, announcements and keyboard alternatives to dragging.
+
+Automated tools find roughly a third of accessibility problems, so please also check by hand: use the app with the keyboard only,
+try it with a screen reader (VoiceOver on macOS: Cmd+F5), zoom to 200% and 400%, and turn on "reduce motion".
+Press `?` in the app for the keyboard shortcuts, and use the **Shortcuts** dialog to turn the single-key ones off.
+
 ## Privacy and search engines
 
 The app is private by design. Its page asks search engines not to index it (`noindex`), and `robots.txt` asks

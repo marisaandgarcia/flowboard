@@ -196,7 +196,11 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose, t
           }}
         />
         {uploading > 0 && <p>Uploading…</p>}
-        {imageError && <p className="error">{imageError}</p>}
+        {imageError && (
+          <p className="error" role="alert">
+            {imageError}
+          </p>
+        )}
         {images.length > 0 && (
           <div className="thumbs">
             {images.map((src, i) => (

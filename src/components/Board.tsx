@@ -20,7 +20,7 @@ import SwapModal from './SwapModal'
 import LanesModal from './LanesModal'
 import Confetti from './Confetti'
 import Toast from './Toast'
-import type { ToastAction } from './Toast'
+import type { ToastAction, ToastState } from './Toast'
 import './Board.css'
 
 const SOMEDAY_KEY = 'flowboard.somedayOpen'
@@ -28,13 +28,6 @@ const COLLAPSED_KEY = 'flowboard.collapsedLanes'
 const CONFETTI_KEY = 'flowboard.confetti'
 const CONFETTI_DAY_KEY = 'flowboard.lastConfettiDay'
 const UNDO_WINDOW_MS = 7000
-
-interface ToastState {
-  id: number
-  message: string
-  actions?: ToastAction[]
-  duration?: number
-}
 
 function readFlag(key: string, fallback: string): string {
   try {
@@ -326,12 +319,22 @@ export default function Board() {
     })
   }, [])
 
-  // Shortcuts: "/" searches; on a focused card, T sends it to Today and D marks it done.
+  // Shortcuts: Ctrl/Cmd+Z undoes the last action while its toast is showing; "/" searches;
+  // on a focused card, T sends it to Today and D marks it done.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return
       const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select, [contenteditable]')) return
+      if (t.closest('input, textarea, select, [contenteditable], dialog')) return
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+        const undo = toast?.actions?.find((a) => a.label === 'Undo')
+        if (undo) {
+          e.preventDefault()
+          undo.onClick()
+          clearToast()
+        }
+        return
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === '/') {
         e.preventDefault()
         document.getElementById(SEARCH_ID)?.focus()
@@ -345,7 +348,7 @@ export default function Board() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [move])
+  }, [move, toast, clearToast])
 
   const filtering = q !== '' || activeLane !== 'all'
   const somedayShown = somedayOpen || (q !== '' && someday.length > 0)
@@ -417,7 +420,14 @@ export default function Board() {
             onMove={move}
           />
 
-          <FilterBar projects={projects} query={query} onQuery={setQuery} lane={activeLane} onLane={setLaneFilter} />
+          <FilterBar
+            projects={projects}
+            query={query}
+            onQuery={setQuery}
+            lane={activeLane}
+            onLane={setLaneFilter}
+            resultCount={q ? laneCards.length + someday.length + doneAll.length : null}
+          />
 
           <LaneGrid
             cards={laneCards}
@@ -505,7 +515,7 @@ export default function Board() {
       )}
 
       {celebration && <Confetti message={celebration} onDone={stopCelebrating} />}
-      {toast && <Toast key={toast.id} message={toast.message} actions={toast.actions} duration={toast.duration} onDone={clearToast} />}
+      <Toast toast={toast} onDone={clearToast} />
     </div>
   )
 }

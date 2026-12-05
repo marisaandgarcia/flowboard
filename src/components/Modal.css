@@ -1,13 +1,16 @@
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: var(--color-backdrop);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-xl);
+/* The native <dialog> is the full-screen shell; the visible panel is .modal inside it. */
+.modal-shell {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  width: min(460px, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  overflow: visible;
 }
+.modal-shell::backdrop { background: var(--color-backdrop); }
+body:has(dialog[open]) { overflow: hidden; } /* no page scrolling behind a modal */
 .modal {
   background: var(--color-bg-surface);
   border: var(--border-chunky);
@@ -15,7 +18,6 @@
   box-shadow: var(--shadow-pop-lg);
   padding: var(--space-2xl);
   width: 100%;
-  max-width: 460px;
   max-height: 90vh;
   overflow-y: auto;
   display: flex;

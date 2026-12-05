@@ -9,9 +9,11 @@ interface Props {
   onQuery: (q: string) => void
   lane: string // 'all' | 'none' | lane id
   onLane: (lane: string) => void
+  /** Number of cards matching the search (null when not searching); announced to screen readers. */
+  resultCount: number | null
 }
 
-export default function FilterBar({ projects, query, onQuery, lane, onLane }: Props) {
+export default function FilterBar({ projects, query, onQuery, lane, onLane, resultCount }: Props) {
   const chips = [
     { key: 'all', label: 'All lanes', color: 'none' },
     ...projects.map((p) => ({ key: p.id, label: p.name, color: p.color })),
@@ -20,6 +22,9 @@ export default function FilterBar({ projects, query, onQuery, lane, onLane }: Pr
 
   return (
     <div className="filter-bar">
+      <p className="sr-only" role="status" aria-live="polite">
+        {resultCount === null ? '' : `${resultCount} ${resultCount === 1 ? 'card matches' : 'cards match'} your search.`}
+      </p>
       <div className="filter-search">
         <input
           id={SEARCH_ID}

@@ -64,6 +64,8 @@ Authentication → URL Configuration → Redirect URLs so the sign-in link can r
 | `npm run build` | Type-check and build for production into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Lint with Oxlint |
+| `npm test` | Run the test suite once (Vitest and React Testing Library). It uses an in-memory fake of Supabase, so it never touches a real database. |
+| `npm run test:watch` | Re-run tests as you edit |
 
 ## Privacy and search engines
 

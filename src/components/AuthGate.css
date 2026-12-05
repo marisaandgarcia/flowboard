@@ -33,3 +33,5 @@
 .auth-card .error { margin: 0; }
 .auth-loading { padding: var(--space-2xl); }
 .auth-note { margin: 0; font-weight: var(--font-weight-semibold); }
+/* The status line is always in the page (so screen readers announce it); collapse its gap while empty */
+.auth-note:empty { margin-top: calc(var(--space-lg) * -1); }

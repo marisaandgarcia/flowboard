@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { FormEventHandler, ReactNode } from 'react'
 import './Modal.css'
 
@@ -9,37 +9,58 @@ interface Props {
   onSubmit?: FormEventHandler<HTMLFormElement>
 }
 
-/** Backdrop + dialog shell. Escape or a click outside closes it. */
+/**
+ * A modal dialog built on the native <dialog> element, so the browser traps focus inside it, makes the
+ * rest of the page inert, and treats it as a labelled dialog. On top of that:
+ * Escape and a click on the backdrop call onClose (so callers can ask before discarding),
+ * and focus goes back to whatever opened it.
+ */
 export default function Modal({ title, onClose, children, onSubmit }: Props) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
   const closeRef = useRef(onClose)
-  closeRef.current = onClose
+  useEffect(() => {
+    closeRef.current = onClose
+  })
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeRef.current()
+    const dialog = dialogRef.current
+    if (!dialog) return
+    const opener = document.activeElement as HTMLElement | null
+    if (!dialog.open) dialog.showModal()
+    return () => {
+      if (dialog.open) dialog.close()
+      if (opener?.isConnected) opener.focus()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   const body = (
     <>
-      <h2>{title}</h2>
+      <h2 id={titleId}>{title}</h2>
       {children}
     </>
   )
 
   return (
-    <div className="backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <dialog
+      ref={dialogRef}
+      className="modal-shell"
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        // Escape: let the caller decide whether to really close.
+        e.preventDefault()
+        closeRef.current()
+      }}
+      // A click on the dimmed backdrop lands on the <dialog> itself (the panel inside has the padding).
+      onMouseDown={(e) => e.target === e.currentTarget && closeRef.current()}
+    >
       {onSubmit ? (
-        <form className="modal" role="dialog" aria-modal="true" aria-label={title} onSubmit={onSubmit}>
+        <form className="modal" onSubmit={onSubmit}>
           {body}
         </form>
       ) : (
-        <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
-          {body}
-        </div>
+        <div className="modal">{body}</div>
       )}
-    </div>
+    </dialog>
   )
 }

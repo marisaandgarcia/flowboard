@@ -1,0 +1,42 @@
+name: CI
+
+# Runs on every push to main and on every pull request. If any step fails, the check goes red.
+# When you add a deploy job later, give it `needs: test` so nothing ships unless these pass.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Uses an in-memory fake of Supabase, so no secrets or network access are needed.
+      - name: Test
+        run: npm test
+
+      # Also type-checks the app and the tests (tsc -b).
+      - name: Build
+        run: npm run build

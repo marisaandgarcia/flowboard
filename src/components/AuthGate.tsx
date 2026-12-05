@@ -37,11 +37,9 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           Email
           <input type="email" autoComplete="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
-        {message && (
-          <p className="auth-note" role="status">
-            {message}
-          </p>
-        )}
+        <p className="auth-note" role="status">
+          {message}
+        </p>
         {problem && (
           <p className="error" role="alert">
             {problem}

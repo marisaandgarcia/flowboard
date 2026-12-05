@@ -29,7 +29,7 @@ export default function QuickAdd({ projects, onAdd }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
-      if (t.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return
+      if (t.closest('input, textarea, select, [contenteditable], dialog') || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'n' || e.key === 'N') {
         e.preventDefault()
         inputRef.current?.focus()

@@ -67,6 +67,22 @@ Authentication → URL Configuration → Redirect URLs so the sign-in link can r
 | `npm test` | Run the test suite once (Vitest and React Testing Library). It uses an in-memory fake of Supabase, so it never touches a real database. |
 | `npm run test:watch` | Re-run tests as you edit |
 
+## Deploying
+
+Flowboard is set up for **Vercel** with automatic deploys from GitHub: every push to `main` deploys to production, and every
+other branch or pull request gets its own preview URL.
+
+- **Tests gate every deploy.** `vercel.json` sets the build command to `npm test && npm run build`, so the unit, regression and
+  accessibility tests run inside each Vercel build. If one fails, that deployment fails and the previous version stays live.
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs lint, tests and the build on every push and pull request, so you see
+  a red or green check on the commit or PR.
+- **Environment variables** (Vercel project settings): `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the same two values
+  as in `.env.local`), plus optionally `VITE_SITE_URL` (the production address) for the canonical link and share image.
+- **Sign-in link:** add your Vercel address under Supabase → Authentication → URL Configuration → Redirect URLs, or the emailed
+  sign-in link can't return to the deployed site.
+- **Headers:** `vercel.json` also sends security headers, long-lived caching for hashed assets, and `X-Robots-Tag: noindex`
+  (the app is private).
+
 ## Accessibility
 
 Flowboard aims for **WCAG 2.2 level AA**. It is checked automatically, and the checks run in CI:

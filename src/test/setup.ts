@@ -40,6 +40,9 @@ if (typeof HTMLDialogElement !== 'undefined' && !HTMLDialogElement.prototype.sho
 
 Element.prototype.scrollIntoView = vi.fn()
 
+// jsdom has no canvas; axe probes for one, which only fills the logs with "Not implemented" noise.
+HTMLCanvasElement.prototype.getContext = (() => null) as unknown as HTMLCanvasElement['getContext']
+
 if (!window.matchMedia) {
   window.matchMedia = ((query: string) => ({
     matches: false,

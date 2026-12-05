@@ -1,7 +1,10 @@
 name: CI
 
 # Runs on every push to main and on every pull request. If any step fails, the check goes red.
-# When you add a deploy job later, give it `needs: test` so nothing ships unless these pass.
+#
+# Deploys are handled by Vercel's GitHub integration. vercel.json sets Vercel's build command to
+# `npm test && npm run build`, so the unit, regression and accessibility tests also run inside every
+# Vercel build: if a test fails, that deployment fails and the previous version stays live.
 on:
   push:
     branches: [main]

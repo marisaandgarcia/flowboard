@@ -16,11 +16,13 @@ interface Props {
   onClose: () => void
   /** Today already holds its maximum, so this card can't be moved in. */
   todayFull: boolean
+  /** Guests can't upload images (the database enforces this too). */
+  canUpload?: boolean
 }
 
 const WHERE: Status[] = ['today', 'next', 'ideas', 'someday', 'done']
 
-export default function CardModal({ card, projects, onSave, onDelete, onClose, todayFull }: Props) {
+export default function CardModal({ card, projects, onSave, onDelete, onClose, todayFull, canUpload = true }: Props) {
   const [title, setTitle] = useState(card.title)
   const [status, setStatus] = useState<Status>(card.status)
   const [projectId, setProjectId] = useState(card.projectId ?? '')
@@ -186,6 +188,8 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose, t
       </FormField>
 
       <FormField label="Images" as="div">
+        {!canUpload && <p className="field-hint">Image upload is turned off in the demo.</p>}
+        {canUpload && (
         <input
           type="file"
           accept="image/*"
@@ -196,6 +200,7 @@ export default function CardModal({ card, projects, onSave, onDelete, onClose, t
             e.target.value = ''
           }}
         />
+        )}
         {uploading > 0 && <p>Uploading…</p>}
         {imageError && (
           <p className="error" role="alert">

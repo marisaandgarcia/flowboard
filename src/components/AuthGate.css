@@ -35,3 +35,7 @@
 .auth-note { margin: 0; font-weight: var(--font-weight-semibold); }
 /* The status line is always in the page (so screen readers announce it); collapse its gap while empty */
 .auth-note:empty { margin-top: calc(var(--space-lg) * -1); }
+
+.auth-hint { margin: 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
+.auth-form { display: flex; flex-direction: column; gap: var(--space-lg); border-top: 2px dashed var(--color-border-control); padding-top: var(--space-lg); }
+.auth-form h2 { font-size: var(--font-size-column); }

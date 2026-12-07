@@ -4,7 +4,7 @@ import type { Project, Status } from '../types'
 import { Button, Emoji } from '../ui'
 import './QuickAdd.css'
 
-const LANE_KEY = 'flowboard.lastLane'
+const LANE_KEY = 'catchall.lastLane'
 
 interface Props {
   projects: Project[]

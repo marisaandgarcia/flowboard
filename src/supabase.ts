@@ -34,6 +34,20 @@ export async function sendSignInLink(email: string): Promise<LinkResult> {
   return 'sent'
 }
 
+export type GuestResult = 'ok' | 'disabled' | 'rate-limited' | 'failed'
+
+/**
+ * Gives a visitor their own private board without an email or password (a Supabase anonymous account).
+ * Row Level Security treats it like any other user, so it can only ever see its own rows.
+ */
+export async function signInAsGuest(): Promise<GuestResult> {
+  const { error } = await supabase.auth.signInAnonymously()
+  if (!error) return 'ok'
+  if (error.status === 429) return 'rate-limited'
+  if (error.code === 'anonymous_provider_disabled' || error.code === 'signup_disabled') return 'disabled'
+  return 'failed'
+}
+
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut()
 }

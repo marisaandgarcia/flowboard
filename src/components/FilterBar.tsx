@@ -1,7 +1,7 @@
 import type { Project } from '../types'
 import './FilterBar.css'
 
-export const SEARCH_ID = 'flowboard-search'
+export const SEARCH_ID = 'catchall-search'
 
 interface Props {
   projects: Project[]

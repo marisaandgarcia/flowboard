@@ -20,7 +20,7 @@ describe('page head', () => {
     expect(doc.querySelector('meta[charset]')).toBeTruthy()
     expect(meta('name="viewport"')).not.toMatch(/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/)
     expect(doc.title.length).toBeGreaterThan(15)
-    expect(doc.title).toContain('Flowboard')
+    expect(doc.title).toContain('Catchall')
   })
 
   it('has a meta description of a sensible length', () => {
@@ -38,7 +38,7 @@ describe('page head', () => {
 
   it('sets Open Graph and Twitter text for link previews', () => {
     expect(meta('property="og:type"')).toBe('website')
-    expect(meta('property="og:site_name"')).toBe('Flowboard')
+    expect(meta('property="og:site_name"')).toBe('Catchall')
     expect(meta('property="og:title"')).toBe(doc.title)
     expect(meta('property="og:description"')).toMatch(/creative ADHD mind/)
     expect(meta('name="twitter:title"')).toBe(doc.title)
@@ -123,7 +123,7 @@ describe('repository', () => {
   it('has a real README, not the Vite template', () => {
     const readme = read('README.md')
     expect(readme).not.toMatch(/This template provides a minimal setup/)
-    expect(readme).toMatch(/^# Flowboard/)
+    expect(readme).toMatch(/^# Catchall/)
     expect(readme).toMatch(/creative ADHD mind/)
     expect(readme).not.toMatch(/\bcalm personal task board\b/i)
     expect(readme).toContain('VITE_SUPABASE_URL')

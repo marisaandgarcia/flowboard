@@ -1,4 +1,4 @@
-// An in-memory stand-in for the Supabase client. It implements only what Flowboard uses, and records
+// An in-memory stand-in for the Supabase client. It implements only what Catchall uses, and records
 // calls so tests can assert on what the app tried to save. Nothing here touches the network.
 import { vi } from 'vitest'
 import type { Session } from '@supabase/supabase-js'
@@ -80,9 +80,11 @@ function tableBuilder(table: Table) {
       return { data: null, error: { message } }
     }
     if (op === 'insert') {
-      calls.inserts.push({ table, row: { ...payload } })
-      const base = table === 'cards' ? cardRow() : projectRow()
-      rows.push({ ...base, ...payload })
+      for (const row of Array.isArray(payload) ? (payload as Row[]) : [payload]) {
+        calls.inserts.push({ table, row: { ...row } })
+        const base = table === 'cards' ? cardRow() : projectRow()
+        rows.push({ ...base, ...row })
+      }
     } else if (op === 'update') {
       for (const r of rows.filter(match)) {
         calls.updates.push({ table, id: r.id, patch: { ...payload } })
@@ -119,6 +121,10 @@ let currentSession: Session | null = null
 
 export function fakeSession(): Session {
   return { user: { id: OWNER_ID, email: 'me@example.test' }, access_token: 'test' } as unknown as Session
+}
+
+export function guestSession(): Session {
+  return { user: { id: OWNER_ID, is_anonymous: true }, access_token: 'test' } as unknown as Session
 }
 
 /** Sign in (a session) or out (null), and tell anything listening. */
@@ -179,6 +185,7 @@ export const supabaseModule = {
   supabase: fakeClient,
   isValidImagePath,
   sendSignInLink: vi.fn(async () => 'sent' as 'sent' | 'rate-limited' | 'failed'),
+  signInAsGuest: vi.fn(async () => 'ok' as 'ok' | 'disabled' | 'rate-limited' | 'failed'),
   signOut: vi.fn(async () => setSession(null)),
   cachedImageUrl: () => null,
   // Like the real helper: only the app's own "<uuid>/<uuid>.jpg" paths get a link.

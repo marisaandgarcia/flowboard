@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 export type Theme = 'auto' | 'light' | 'dark'
-const KEY = 'flowboard-theme'
+const KEY = 'catchall-theme'
 const ORDER: Theme[] = ['auto', 'light', 'dark']
 
 function read(): Theme {

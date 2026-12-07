@@ -13,7 +13,7 @@ interface Options {
  */
 export async function expectNoAccessibilityViolations({ page = true }: Options = {}) {
   document.documentElement.lang = 'en'
-  document.title = 'Flowboard'
+  document.title = 'Catchall'
   const disabled = ['color-contrast', ...(page ? [] : ['landmark-one-main', 'page-has-heading-one', 'region'])]
   const results = await axe.run(document, {
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },

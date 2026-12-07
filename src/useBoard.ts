@@ -249,6 +249,18 @@ export function useBoard() {
     [run],
   )
 
+  /** Fills a brand-new board with example lanes and cards (lanes first, because cards point at them). */
+  const seed = useCallback(
+    async (sample: { projects: Project[]; cards: CardData[] }) => {
+      const lanes = await supabase.from('projects').insert(sample.projects)
+      const rows = sample.cards.map(({ id, createdAt, ...rest }) => ({ id, created_at: createdAt, ...patchToRow(rest) }))
+      const cardsResult = lanes.error ? lanes : await supabase.from('cards').insert(rows)
+      if (cardsResult.error) setError(`Couldn't add the sample cards (${errMsg(cardsResult.error)}).`)
+      await refetch(!!cardsResult.error)
+    },
+    [refetch],
+  )
+
   // Persists a new lane order given the full list of lane ids.
   const reorderProjects = useCallback(
     (ids: string[]) => {
@@ -289,6 +301,7 @@ export function useBoard() {
     restoreCard,
     purgeImages,
     reorderProjects,
+    seed,
     addProject,
     updateProject,
     deleteProject,

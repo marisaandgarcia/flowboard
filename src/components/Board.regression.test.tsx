@@ -149,14 +149,14 @@ describe('search and lane filter', () => {
     const user = await openBoard()
     await user.click(screen.getByRole('button', { name: 'Collapse Podcast' }))
     expect(maybeCard('Hide me')).not.toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem('flowboard.collapsedLanes')!)).toEqual(['p1'])
+    expect(JSON.parse(localStorage.getItem('catchall.collapsedLanes')!)).toEqual(['p1'])
     await user.click(screen.getByRole('button', { name: 'Expand Podcast' }))
     expect(card('Hide me')).toBeInTheDocument()
   })
 
   it('opens a collapsed lane when you add a card to it', async () => {
     db.projects.push(projectRow({ id: 'p1', name: 'Podcast' }))
-    localStorage.setItem('flowboard.collapsedLanes', JSON.stringify(['p1']))
+    localStorage.setItem('catchall.collapsedLanes', JSON.stringify(['p1']))
     const user = await openBoard()
     await user.selectOptions(screen.getByLabelText('Lane'), 'Podcast')
     await user.type(screen.getByLabelText('New task or idea'), 'Brand new{Enter}')
@@ -232,7 +232,7 @@ describe('confetti (regression: no longer on every completion)', () => {
   })
 
   it('celebrates clearing Today', async () => {
-    localStorage.setItem('flowboard.lastConfettiDay', todayKey())
+    localStorage.setItem('catchall.lastConfettiDay', todayKey())
     db.cards.push(cardRow({ title: 'Last one', column_id: 'today' }))
     const user = await openBoard()
     await finish(user, 'Last one')
@@ -240,7 +240,7 @@ describe('confetti (regression: no longer on every completion)', () => {
   })
 
   it('stays quiet for an ordinary later win', async () => {
-    localStorage.setItem('flowboard.lastConfettiDay', todayKey())
+    localStorage.setItem('catchall.lastConfettiDay', todayKey())
     db.cards.push(cardRow({ title: 'A', column_id: 'today' }), cardRow({ title: 'B', column_id: 'today' }))
     const user = await openBoard()
     await finish(user, 'A')
@@ -253,7 +253,7 @@ describe('confetti (regression: no longer on every completion)', () => {
     const user = await openBoard()
     await user.click(screen.getByRole('button', { name: /confetti on/i }))
     expect(screen.getByRole('button', { name: /confetti off/i })).toHaveAttribute('aria-pressed', 'false')
-    expect(localStorage.getItem('flowboard.confetti')).toBe('off')
+    expect(localStorage.getItem('catchall.confetti')).toBe('off')
     await finish(user, 'A')
     await waitFor(() => expect(db.cards[0].column_id).toBe('done'))
     expect(screen.queryByText(/one down|today is clear/i)).not.toBeInTheDocument()

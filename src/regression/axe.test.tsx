@@ -28,7 +28,7 @@ function seedEverything() {
     cardRow({ title: 'Renew passport', column_id: 'next', due_date: day(-2), sort: 0 }),
     cardRow({ title: 'Zine about moths', column_id: 'ideas', project_id: 'p2', energy: 'low', sort: 0 }),
     cardRow({ title: 'Resting task', column_id: 'someday' }),
-    cardRow({ title: 'Shipped it', column_id: 'done', project_id: 'p1', completed_at: ago(1) }),
+    cardRow({ title: 'Shipped it', column_id: 'done', project_id: 'p1', completed_at: ago(0) }),
     cardRow({ title: 'Ancient win', column_id: 'done', completed_at: ago(40) }),
     cardRow({ title: 'With a photo', column_id: 'next', project_id: 'p2', image_paths: ['11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222.jpg'] }),
   )

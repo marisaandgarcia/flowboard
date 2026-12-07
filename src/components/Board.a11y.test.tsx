@@ -236,7 +236,7 @@ describe('single-key shortcuts setting (regression: N and / could not be turned 
     const user = await openBoard()
     const dialog = await openHelp(user)
     await user.click(within(dialog).getByRole('checkbox', { name: 'Single-key shortcuts' }))
-    expect(localStorage.getItem('flowboard.shortcuts')).toBe('off')
+    expect(localStorage.getItem('catchall.shortcuts')).toBe('off')
     await user.click(within(dialog).getByRole('button', { name: 'Done' }))
     expect(screen.getByRole('button', { name: 'Shortcuts' })).toHaveFocus()
     ;(document.activeElement as HTMLElement).blur()
@@ -254,7 +254,7 @@ describe('single-key shortcuts setting (regression: N and / could not be turned 
   })
 
   it('starts switched off when it was saved that way, but the Shortcuts button still opens the list', async () => {
-    localStorage.setItem('flowboard.shortcuts', 'off')
+    localStorage.setItem('catchall.shortcuts', 'off')
     const user = await openBoard()
     await user.keyboard('n')
     expect(screen.getByLabelText('New task or idea')).not.toHaveFocus()
@@ -264,7 +264,7 @@ describe('single-key shortcuts setting (regression: N and / could not be turned 
   })
 
   it('keeps Ctrl+Z undo working with single-key shortcuts off', async () => {
-    localStorage.setItem('flowboard.shortcuts', 'off')
+    localStorage.setItem('catchall.shortcuts', 'off')
     db.cards.push(cardRow({ id: 'c1', title: 'Undo me' }))
     const user = await openBoard()
     await user.click(within(card('Undo me')).getByRole('button', { name: /^\+ Today/ }))
@@ -275,7 +275,7 @@ describe('single-key shortcuts setting (regression: N and / could not be turned 
   })
 
   it('can be switched back on', async () => {
-    localStorage.setItem('flowboard.shortcuts', 'off')
+    localStorage.setItem('catchall.shortcuts', 'off')
     const user = await openBoard()
     const dialog = await openHelp(user)
     await user.click(within(dialog).getByRole('checkbox', { name: 'Single-key shortcuts' }))
@@ -283,7 +283,7 @@ describe('single-key shortcuts setting (regression: N and / could not be turned 
     ;(document.activeElement as HTMLElement).blur()
     await user.keyboard('n')
     expect(screen.getByLabelText('New task or idea')).toHaveFocus()
-    expect(localStorage.getItem('flowboard.shortcuts')).toBe('on')
+    expect(localStorage.getItem('catchall.shortcuts')).toBe('on')
   })
 })
 
@@ -307,7 +307,7 @@ describe('page structure (regression, step 4)', () => {
     expect(within(main).getByLabelText('New task or idea')).toBeInTheDocument()
     expect(within(main).getByRole('article', { name: 'Inside main' })).toBeInTheDocument()
     expect(within(main).queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
-    expect(within(document.querySelector<HTMLElement>('header.app-header')!).getByRole('heading', { level: 1, name: 'Flowboard' })).toBeInTheDocument()
+    expect(within(document.querySelector<HTMLElement>('header.app-header')!).getByRole('heading', { level: 1, name: 'Catchall' })).toBeInTheDocument()
   })
 
   it('offers a skip link as the first tab stop, pointing at main', async () => {

@@ -134,12 +134,12 @@ describe('production Content-Security-Policy (regression)', () => {
   }
 
   it('only applies to production builds (so dev tooling keeps working)', async () => {
-    const csp = (await plugins({ VITE_SUPABASE_URL: 'https://abc.supabase.co' })).find((p) => p.name === 'flowboard-csp')
+    const csp = (await plugins({ VITE_SUPABASE_URL: 'https://abc.supabase.co' })).find((p) => p.name === 'catchall-csp')
     expect(csp?.apply).toBe('build')
   })
 
   it('limits scripts, connections and images to this site and the project\'s Supabase', async () => {
-    const csp = (await plugins({ VITE_SUPABASE_URL: 'https://abc.supabase.co' })).find((p) => p.name === 'flowboard-csp')!
+    const csp = (await plugins({ VITE_SUPABASE_URL: 'https://abc.supabase.co' })).find((p) => p.name === 'catchall-csp')!
     const tag = csp.transformIndexHtml!() as { attrs: { content: string } }[]
     const policy = tag[0].attrs.content
     expect(policy).toContain("default-src 'self'")
@@ -153,7 +153,7 @@ describe('production Content-Security-Policy (regression)', () => {
   })
 
   it('allows no third-party fonts or styles (fonts are bundled)', async () => {
-    const csp = (await plugins({ VITE_SUPABASE_URL: 'https://abc.supabase.co' })).find((p) => p.name === 'flowboard-csp')!
+    const csp = (await plugins({ VITE_SUPABASE_URL: 'https://abc.supabase.co' })).find((p) => p.name === 'catchall-csp')!
     const policy = (csp.transformIndexHtml!() as { attrs: { content: string } }[])[0].attrs.content
     expect(policy).not.toMatch(/googleapis|gstatic/)
     expect(policy).toContain("font-src 'self' data:")

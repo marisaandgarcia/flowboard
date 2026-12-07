@@ -5,6 +5,8 @@ import { byCardOrder, useBoard } from '../useBoard'
 import { startOfWeek } from '../dates'
 import { useTheme } from '../useTheme'
 import { signOut } from '../supabase'
+import { useSession } from '../useSession'
+import { sampleBoard } from '../sampleBoard'
 import { scrollBehavior } from '../motion'
 import { Button, Emoji } from '../ui'
 import QuickAdd from './QuickAdd'
@@ -24,11 +26,11 @@ import Toast from './Toast'
 import type { ToastAction, ToastState } from './Toast'
 import './Board.css'
 
-const SOMEDAY_KEY = 'flowboard.somedayOpen'
-const COLLAPSED_KEY = 'flowboard.collapsedLanes'
-const CONFETTI_KEY = 'flowboard.confetti'
-const SHORTCUTS_KEY = 'flowboard.shortcuts'
-const CONFETTI_DAY_KEY = 'flowboard.lastConfettiDay'
+const SOMEDAY_KEY = 'catchall.somedayOpen'
+const COLLAPSED_KEY = 'catchall.collapsedLanes'
+const CONFETTI_KEY = 'catchall.confetti'
+const SHORTCUTS_KEY = 'catchall.shortcuts'
+const CONFETTI_DAY_KEY = 'catchall.lastConfettiDay'
 const UNDO_WINDOW_MS = 7000
 
 function readFlag(key: string, fallback: string): string {
@@ -54,6 +56,9 @@ function localDay(): string {
 
 export default function Board() {
   const board = useBoard()
+  const session = useSession()
+  const guestId = session?.user.is_anonymous ? session.user.id : null
+  const [confirmLeave, setConfirmLeave] = useState(false)
   const { theme, cycle } = useTheme()
   const { cards, projects, loading, error, sortSupported, addCard, updateCard, deleteCard, restoreCard } = board
 
@@ -118,6 +123,18 @@ export default function Board() {
   const editing = cards.find((c) => c.id === editingId) ?? null
   const swapFor = cards.find((c) => c.id === swapForId) ?? null
   const todayFull = today.length >= TODAY_MAX
+
+  // A guest's first visit gets example content. Remembered per guest, so clearing the board stays cleared.
+  const { seed } = board
+  const seeding = useRef(false)
+  useEffect(() => {
+    if (!guestId || loading || error || seeding.current) return
+    const key = `catchall.seeded.${guestId}`
+    if (cards.length > 0 || projects.length > 0 || readFlag(key, '') === '1') return
+    seeding.current = true
+    writeFlag(key, '1')
+    void seed(sampleBoard())
+  }, [guestId, loading, error, cards.length, projects.length, seed])
 
   // Once per visit: tasks untouched in Up next for two weeks quietly rest in Someday.
   const swept = useRef(false)
@@ -397,7 +414,7 @@ export default function Board() {
       </a>
       <header className="app-header">
         <div>
-          <h1>Flowboard</h1>
+          <h1>Catchall</h1>
           <p className="tagline">Catch everything. Do three things.</p>
         </div>
         <div className="app-header-actions">
@@ -421,9 +438,16 @@ export default function Board() {
           <Button onClick={() => setShortcutsOpen(true)} aria-keyshortcuts={shortcutsOn ? '?' : undefined}>
             <Emoji>⌨️ </Emoji>Shortcuts
           </Button>
-          <Button variant="ghost" onClick={() => void signOut()}>
-            Sign out
-          </Button>
+          {guestId ? (
+            // Leaving loses a guest board for good, so it takes two clicks.
+            <Button variant="ghost" onClick={() => (confirmLeave ? void signOut() : setConfirmLeave(true))}>
+              {confirmLeave ? 'Really leave? This board is lost' : 'Leave demo'}
+            </Button>
+          ) : (
+            <Button variant="ghost" onClick={() => void signOut()}>
+              Sign out
+            </Button>
+          )}
         </div>
       </header>
 
@@ -518,6 +542,7 @@ export default function Board() {
           card={editing}
           projects={projects}
           todayFull={todayFull}
+          canUpload={!guestId}
           onSave={(patch) => {
             applyPatch(editing, patch)
             setEditingId(null)

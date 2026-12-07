@@ -5,7 +5,7 @@ import { defineConfig, loadEnv } from 'vite'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const supabaseUrl = env.VITE_SUPABASE_URL
-  // The public address of the deployed site, e.g. https://flowboard.example.com (optional).
+  // The public address of the deployed site, e.g. https://catchall.example.com (optional).
   const siteUrl = env.VITE_SITE_URL?.replace(/\/+$/, '')
 
   return {
@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => {
       // Social previews and the canonical link need an absolute URL, so they are only added once
       // the site's address is known (VITE_SITE_URL). Until then the page carries no broken tags.
       {
-        name: 'flowboard-site-meta',
+        name: 'catchall-site-meta',
         transformIndexHtml() {
           if (!siteUrl) return []
           const meta = (attrs: Record<string, string>) => ({ tag: 'meta', attrs, injectTo: 'head' as const })
@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
             meta({ property: 'og:image', content: `${siteUrl}/og-image.png` }),
             meta({ property: 'og:image:width', content: '1200' }),
             meta({ property: 'og:image:height', content: '630' }),
-            meta({ property: 'og:image:alt', content: 'Flowboard: catch everything, do three things.' }),
+            meta({ property: 'og:image:alt', content: 'Catchall: catch everything, do three things.' }),
             meta({ name: 'twitter:card', content: 'summary_large_image' }),
             meta({ name: 'twitter:image', content: `${siteUrl}/og-image.png` }),
           ]
@@ -32,7 +32,7 @@ export default defineConfig(({ mode }) => {
       },
       // Production builds only (dev tooling needs inline scripts): restrict what the page may load or call.
       {
-        name: 'flowboard-csp',
+        name: 'catchall-csp',
         apply: 'build' as const,
         transformIndexHtml() {
           if (!supabaseUrl) return []

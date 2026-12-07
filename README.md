@@ -1,12 +1,12 @@
-# Flowboard
+# Catchall
 
 **Catch everything. Do three things.**
 
-Flowboard is a bright, bold task board for the creative ADHD mind, built for people who capture a lot and finish best with a short list.
+Catchall is a bright, bold task board for the creative ADHD mind, built for people who capture a lot and finish best with a short list.
 Dump every idea and task into the quick-add box, sort them into colorful lanes, and pull at most **three tasks into Today**.
 Nothing nags: due dates read plainly ("Was due Dec 3", never "overdue"), and stale tasks rest in Someday instead of piling up.
 
-It is a single-user app. You sign in with an emailed link, and your data is private to your account.
+**Try it without signing up:** visitors get their own private guest board with sample cards (image upload is off for guests). Existing accounts sign in with an emailed link. Every board is private to its own account.
 
 ## Features
 
@@ -52,8 +52,8 @@ Two tables, `cards` and `projects` (lanes), plus a private `card-images` storage
 - anonymous visitors have no access to tables or images,
 - images live under `<user id>/<uuid>.jpg` and are served through signed URLs.
 
-Create your own account in the Supabase dashboard (Authentication → Users), then turn off
-"Allow new users to sign up" so the app stays single-user. Add your site's address under
+Create your own account in the Supabase dashboard (Authentication → Users). For the guest demo, turn on
+"Allow new users to sign up" and "Allow anonymous sign-ins" (Authentication → Sign In / Providers). Add your site's address under
 Authentication → URL Configuration → Redirect URLs so the sign-in link can return to it.
 
 ## Scripts
@@ -69,7 +69,7 @@ Authentication → URL Configuration → Redirect URLs so the sign-in link can r
 
 ## Deploying
 
-Flowboard is set up for **Vercel** with automatic deploys from GitHub: every push to `main` deploys to production, and every
+Catchall is set up for **Vercel** with automatic deploys from GitHub: every push to `main` deploys to production, and every
 other branch or pull request gets its own preview URL.
 
 - **Tests gate every deploy.** `vercel.json` sets the build command to `npm test && npm run build`, so the unit, regression and
@@ -85,7 +85,7 @@ other branch or pull request gets its own preview URL.
 
 ## Accessibility
 
-Flowboard aims for **WCAG 2.2 level AA**. It is checked automatically, and the checks run in CI:
+Catchall aims for **WCAG 2.2 level AA**. It is checked automatically, and the checks run in CI:
 
 - **axe-core scans** (`src/regression/axe.test.tsx`) of the sign-in page, a fully populated board and every dialog.
 - **Colour contrast** is verified from the real design tokens in both themes (`src/regression/accessibility.test.ts`), because jsdom can't measure it.
@@ -98,7 +98,7 @@ Press `?` in the app for the keyboard shortcuts, and use the **Shortcuts** dialo
 
 ## Privacy and search engines
 
-The app is private by design. Its page asks search engines not to index it (`noindex`), and `robots.txt` asks
+Boards are private by design. Its page asks search engines not to index it (`noindex`), and `robots.txt` asks
 common AI crawlers to stay out.
 
 ## License

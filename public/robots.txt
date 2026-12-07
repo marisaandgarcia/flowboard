@@ -1,4 +1,4 @@
-# Flowboard is a private, sign-in-only app. Search engines may fetch the page (so they can read
+# Catchall is a private, sign-in-only app. Search engines may fetch the page (so they can read
 # its noindex tag) but should not list it. AI crawlers are asked to stay out entirely.
 User-agent: *
 Allow: /

@@ -34,6 +34,5 @@
   border-radius: var(--radius-full);
   background: var(--color-bg-card);
   color: var(--color-text-primary);
-  border-left: 8px solid var(--lane);
 }
 .filter-chip[aria-pressed='true'] { background: var(--color-action-toggle); color: var(--color-text-on-fill); box-shadow: var(--shadow-pop-sm); }

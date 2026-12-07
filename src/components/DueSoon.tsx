@@ -32,8 +32,9 @@ export default function DueSoon({ cards, projectById, onOpen, onMove }: Props) {
             <li key={card.id} style={{ ['--lane' as string]: `var(--lane-${p?.color ?? 'none'})` }}>
               <button type="button" className="due-soon__chip" onClick={() => onOpen(card)}>
                 <strong>{card.title}</strong>
-                {p && <span className="due-soon__lane">{p.name}</span>}
                 <span>{dueLabel(card.dueDate)}</span>
+                {/* The lane shows as the pill's colour; screen readers still hear its name. */}
+                {p && <span className="sr-only">, lane {p.name}</span>}
               </button>
               <button
                 type="button"

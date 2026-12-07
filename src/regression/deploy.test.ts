@@ -54,7 +54,9 @@ describe('deployed site headers (regression)', () => {
 
   it('turns off browser features the app never uses', () => {
     const policy = header('/(.*)', 'Permissions-Policy')!
-    for (const feature of ['camera', 'microphone', 'geolocation', 'payment']) expect(policy).toContain(`${feature}=()`)
+    for (const feature of ['camera', 'geolocation', 'payment']) expect(policy).toContain(`${feature}=()`)
+    // Voice input in the quick-add box needs the mic, for this site only (no embedded third parties).
+    expect(policy).toContain('microphone=(self)')
   })
 
   it('caches the hashed asset files for a year', () => {

@@ -67,6 +67,10 @@
   --color-border-control: #6a6080;
   /* How strongly a lane's color tints its row; kept low in dark mode so muted text stays readable. */
   --lane-tint-row: 50%;
+  /* Two-tone buttons and pills: a soft shade of a hue, outlined in a darker (dark theme: brighter) one */
+  --pill-fill: 30%;
+  --pill-line: 55%;
+  --pill-line-base: var(--primitive-ink);
   --color-shadow-ink: var(--primitive-ink);
   --color-focus: #7c4dff;
 
@@ -169,6 +173,7 @@
     --color-focus: var(--primitive-purple);
     --color-border-control: #9486b8;
     --lane-tint-row: 35%;
+    --pill-line: 100%;
     /* Dark outlines must be visible against dark surfaces, so they use the lighter control color */
     --border-chunky: 2px solid var(--color-border-control);
     --border-thin: 1.5px solid var(--color-border-control);
@@ -198,6 +203,7 @@
   --color-focus: var(--primitive-purple);
   --color-border-control: #9486b8;
   --lane-tint-row: 35%;
+  --pill-line: 100%;
   /* Dark outlines must be visible against dark surfaces, so they use the lighter control color */
   --border-chunky: 2px solid var(--color-border-control);
   --border-thin: 1.5px solid var(--color-border-control);

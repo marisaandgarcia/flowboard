@@ -10,7 +10,7 @@ Nothing nags: due dates read plainly ("Was due Dec 3", never "overdue"), and sta
 
 ## Features
 
-- **Quick capture.** One box, Enter to save. Mark it a task or a parked idea, and remember your last lane.
+- **Quick capture.** One box, Enter to save, or tap the microphone and say it (in browsers with speech recognition; the browser may send audio to its maker's speech service). Mark it a task or a parked idea, and remember your last lane.
 - **Today holds three.** A full Today offers a swap instead of an error.
 - **Lanes.** One color per project, with Up next and Idea parking lot columns. Collapse, filter, reorder, and add straight into a lane.
 - **"What should I do?"** Answer how your energy is, and it picks a task, favoring anything due soon.

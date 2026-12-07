@@ -28,7 +28,6 @@ import './Board.css'
 
 const SOMEDAY_KEY = 'catchall.somedayOpen'
 const COLLAPSED_KEY = 'catchall.collapsedLanes'
-const CONFETTI_KEY = 'catchall.confetti'
 const SHORTCUTS_KEY = 'catchall.shortcuts'
 const CONFETTI_DAY_KEY = 'catchall.lastConfettiDay'
 const UNDO_WINDOW_MS = 7000
@@ -74,7 +73,6 @@ export default function Board() {
   const [highlightId, setHighlightId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [laneFilter, setLaneFilter] = useState('all')
-  const [confettiOn, setConfettiOn] = useState(() => readFlag(CONFETTI_KEY, 'on') === 'on')
   const [somedayOpen, setSomedayOpen] = useState(() => readFlag(SOMEDAY_KEY, '0') === '1')
   const [collapsed, setCollapsed] = useState<Set<string>>(() => {
     try {
@@ -175,7 +173,6 @@ export default function Board() {
 
   const celebrate = useCallback(
     (card: CardData) => {
-      if (!confettiOn) return
       // Full confetti is saved for the first win of the day and for clearing Today.
       const firstToday = readFlag(CONFETTI_DAY_KEY, '') !== localDay()
       const clearedToday = card.status === 'today' && cardsRef.current.filter((c) => c.status === 'today').length <= 1
@@ -183,7 +180,7 @@ export default function Board() {
       writeFlag(CONFETTI_DAY_KEY, localDay())
       setCelebration(clearedToday ? '🎉 Today is clear!' : '🎉 One down!')
     },
-    [confettiOn],
+    [],
   )
 
   /** Every status change goes through here so the Today limit, undo and confetti apply everywhere. */
@@ -418,16 +415,6 @@ export default function Board() {
           <p className="tagline">Catch everything. Do three things.</p>
         </div>
         <div className="app-header-actions">
-          <Button
-            onClick={() => {
-              setConfettiOn(!confettiOn)
-              writeFlag(CONFETTI_KEY, confettiOn ? 'off' : 'on')
-            }}
-            aria-pressed={confettiOn}
-            title="Confetti for your first win of the day and when Today is clear"
-          >
-            <Emoji>🎉 </Emoji>Confetti {confettiOn ? 'on' : 'off'}
-          </Button>
           <Button onClick={cycle} aria-label={`Color mode: ${theme}. Click to change.`}>
             <Emoji>{theme === 'light' ? '☀️ ' : theme === 'dark' ? '🌙 ' : '🌓 '}</Emoji>
             {theme === 'light' ? 'Light' : theme === 'dark' ? 'Dark' : 'Auto'}

@@ -113,7 +113,7 @@ describe('text for assistive technology (regression: meaning lived only in toolt
 
   it('does not read decorative emoji in buttons and headings', async () => {
     await openBoard()
-    for (const name of ['Edit lanes', 'Shortcuts', 'Confetti on', 'What should I do?', 'Idea']) {
+    for (const name of ['Edit lanes', 'Shortcuts', 'What should I do?', 'Idea']) {
       expect(screen.getByRole('button', { name }), name).toBeInTheDocument()
     }
     expect(screen.getByRole('heading', { name: 'Up next', level: 2 })).toBeInTheDocument()
@@ -127,11 +127,11 @@ describe('text for assistive technology (regression: meaning lived only in toolt
 })
 
 describe('lane identity without colour alone (regression)', () => {
-  it('shows the lane name on a due-soon chip', async () => {
+  it('keeps the lane name for screen readers on a due-soon chip, without showing it', async () => {
     db.projects.push(projectRow({ id: 'p1', name: 'Podcast', color: 'pink' }))
     db.cards.push(cardRow({ title: 'Book guest', project_id: 'p1', due_date: daysFromNow(1) }))
     await openBoard()
-    expect(within(screen.getByRole('region', { name: 'Coming up' })).getByText('Podcast')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Coming up' })).getByText(', lane Podcast')).toHaveClass('sr-only')
   })
 
   it('puts the lane and completion date in a finished card\'s name', async () => {

@@ -247,17 +247,6 @@ describe('confetti (regression: no longer on every completion)', () => {
     await waitFor(() => expect(db.cards.find((c) => c.title === 'A')?.column_id).toBe('done'))
     expect(screen.queryByText(/one down|today is clear/i)).not.toBeInTheDocument()
   })
-
-  it('can be switched off, and the choice is remembered', async () => {
-    db.cards.push(cardRow({ title: 'A', column_id: 'today' }))
-    const user = await openBoard()
-    await user.click(screen.getByRole('button', { name: /confetti on/i }))
-    expect(screen.getByRole('button', { name: /confetti off/i })).toHaveAttribute('aria-pressed', 'false')
-    expect(localStorage.getItem('catchall.confetti')).toBe('off')
-    await finish(user, 'A')
-    await waitFor(() => expect(db.cards[0].column_id).toBe('done'))
-    expect(screen.queryByText(/one down|today is clear/i)).not.toBeInTheDocument()
-  })
 })
 
 describe('"On the horizon" and due dates', () => {

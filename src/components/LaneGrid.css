@@ -22,9 +22,12 @@
 .lanes-colhead h2 { font-size: var(--font-size-column); font-weight: var(--font-weight-black); }
 .lanes-colhead p { margin: var(--space-2xs) 0 0; font-size: var(--font-size-small); color: var(--color-text-muted); }
 
-.lane-label { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-sm); min-width: 0; }
-.lane-heading { margin: 0; font-size: inherit; max-width: 100%; }
+.lane-label { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-md); min-width: 0; }
+.lane-heading { margin: 0 0 var(--space-xs); font-size: inherit; max-width: 100%; }
+/* On phones the label is one row, so no extra space under the name */
+@media (max-width: 760px) { .lane-heading { margin-bottom: 0; } }
 .lane-name {
+  display: inline-block; /* so the pill's padding takes up space instead of overlapping the line below */
   font-family: var(--font-display);
   font-size: var(--font-size-lane);
   font-weight: var(--font-weight-black);

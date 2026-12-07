@@ -125,7 +125,7 @@
   font: inherit;
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-semibold);
-  max-width: 120px;
+  max-width: 160px;
   padding: var(--space-2xs) var(--space-md);
   border: 1.5px solid var(--color-border-control);
   border-radius: var(--radius-full);

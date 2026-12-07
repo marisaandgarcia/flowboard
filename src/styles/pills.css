@@ -1,0 +1,49 @@
+/*
+ * Two-tone buttons and pills: a soft shade with a darker outline of the same colour. No white.
+ * Each control only chooses its --hue; the shared rule below does the rest.
+ */
+.btn, .choice, .segmented button, .quick-add__lane { --hue: var(--lane-purple); }
+.btn--primary { --hue: var(--lane-yellow); }
+.btn--success { --hue: var(--lane-green); }
+.btn--danger { --hue: var(--lane-red); }
+.btn--strong, .segmented button[aria-pressed='true'], .choice[aria-pressed='true'] { --hue: var(--lane-pink); }
+/* Anything that belongs to a lane takes the lane's colour */
+.card .btn--default, .card-move, .cell-add, .filter-chip, .done-chip, .due-soon li, .due-soon__today { --hue: var(--lane); }
+
+.btn:not(.btn--ghost), .choice, .quick-add__lane, .card-move, .cell-add, .filter-chip, .done-chip, .due-soon li, .due-soon__today, .segmented button {
+  --edge: color-mix(in srgb, var(--hue) var(--pill-line), var(--pill-line-base));
+  background-color: color-mix(in srgb, var(--hue) var(--pill-fill), var(--color-bg-surface));
+  border: 2px solid var(--edge);
+  color: var(--color-text-primary);
+}
+.btn:not(.btn--ghost), .filter-chip, .done-chip, .due-soon li { box-shadow: 2px 2px 0 var(--edge); }
+.btn:not(.btn--ghost):hover:not(:disabled) { box-shadow: 3px 3px 0 var(--edge); }
+.btn:not(.btn--ghost):active:not(:disabled) { box-shadow: none; }
+.cell-add:hover, .card-move:hover, .due-soon__today:hover, .filter-chip:hover, .choice:hover {
+  background-color: color-mix(in srgb, var(--hue) 55%, var(--color-bg-surface));
+}
+
+/* Selected: the full colour, so on and off are easy to tell apart */
+.filter-chip[aria-pressed='true'], .choice[aria-pressed='true'], .segmented button[aria-pressed='true'] {
+  background-color: var(--hue);
+  color: var(--color-text-on-fill);
+}
+
+/* The Task / Idea switch is one pill with two halves */
+.segmented { border-color: var(--pill-line-base); border: 0; box-shadow: none; overflow: visible; }
+.segmented button:first-child { border-radius: var(--radius-full) 0 0 var(--radius-full); }
+.segmented button:last-child { border-radius: 0 var(--radius-full) var(--radius-full) 0; border-left-width: 0; }
+
+/* Every dropdown draws the same chevron, with room around it (the browser's own sits against the edge) */
+:root { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231d1535' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f5efff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E"); } }
+:root[data-theme='dark'] { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f5efff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E"); }
+select:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 12px 8px;
+  padding-right: 44px;
+}
